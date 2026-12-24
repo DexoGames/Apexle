@@ -1,0 +1,127 @@
+/* In the account and friend panels */
+.row {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 4px 12px;
+    margin-top: 12px;
+    font-size: 0.8rem;
+}
+
+.row:last-child {
+    margin-bottom: 18px;
+}
+
+.count {
+    justify-self: end;
+    color: var(--bone-dim);
+}
+
+.bar {
+    grid-column: 1 / -1;
+    display: flex;
+    height: 6px;
+    background: var(--line-on-black);
+}
+
+.win {
+    background: var(--tone);
+}
+
+.draw {
+    background: var(--bone-dim);
+}
+
+.loss {
+    background: transparent;
+}
+
+.heading {
+    margin: 18px 0 8px;
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    font-weight: 400;
+    color: var(--bone-dim);
+}
+
+.none {
+    font-size: 0.8rem;
+}
+
+/* Friends on the same daily */
+.today {
+    list-style: none;
+    max-height: 232px;
+    overflow-y: auto;
+    margin: 0 0 18px;
+    padding-bottom: 18px;
+    border-bottom: 1px solid var(--line-on-black);
+}
+
+.today li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 40px;
+    padding: 0 8px;
+    font-size: 0.8rem;
+}
+
+.today .me {
+    background: var(--black-soft-2);
+}
+
+.today img {
+    flex: none;
+    width: 26px;
+    height: 26px;
+}
+
+.today b {
+    width: 3ch;
+    text-align: right;
+}
+
+.name {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.pips {
+    display: flex;
+    gap: 3px;
+}
+
+.pips i {
+    width: 12px;
+    height: 12px;
+    border: 1px solid var(--line-strong);
+}
+
+.pips .miss {
+    background: var(--fb-far);
+}
+
+.pips .hit {
+    background: var(--fb-exact);
+    border-color: var(--fb-exact);
+}
+
+.prompt {
+    margin-top: 14px;
+    min-height: 32px;
+    background: none;
+    border: 0;
+    font-size: 0.72rem;
+    text-align: left;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    color: var(--bone);
+    cursor: pointer;
+}
+
+.prompt:hover {
+    color: var(--orange);
+}

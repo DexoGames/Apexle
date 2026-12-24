@@ -72,6 +72,42 @@
     border-color: var(--orange);
 }
 
+/* the shared account buttons, dressed as the icon buttons beside them */
+.account:not([hidden]) {
+    display: flex;
+}
+
+.account button {
+    justify-content: center;
+    min-width: 34px;
+    height: 34px;
+    padding: 0 8px;
+    border: 2px solid var(--line-strong);
+    font-size: 0.68rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--bone);
+    transition: color 0.15s ease, border-color 0.15s ease;
+}
+
+.account button:hover {
+    color: var(--orange);
+    border-color: var(--orange);
+}
+
+/* a chosen username keeps its own capitals */
+.account button[data-in="yes"] {
+    padding-left: 3px;
+    text-transform: none;
+    letter-spacing: 0;
+}
+
+.account img {
+    width: 24px;
+    height: 24px;
+}
+
 .homeLink {
     margin-left: 4px;
     font-family: var(--font-mono);
@@ -102,5 +138,14 @@
 
     .homeLink {
         display: none;
+    }
+
+    .account button span {
+        display: none;
+    }
+
+    .account button,
+    .account button[data-in="yes"] {
+        padding: 0 3px;
     }
 }

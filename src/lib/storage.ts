@@ -17,3 +17,11 @@ export function save<T>(key: string, value: T): void {
     /* private mode / quota — non-fatal */
   }
 }
+
+export function remove(key: string): void {
+  try {
+    localStorage.removeItem(NS + key);
+  } catch {
+    /* non-fatal */
+  }
+}

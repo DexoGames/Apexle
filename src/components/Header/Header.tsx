@@ -1,3 +1,4 @@
+import { AccountButtons } from "../../account/AccountButtons";
 import styles from "./Header.module.css";
 
 interface HeaderProps {
@@ -20,6 +21,7 @@ export function Header({ onHowTo, onStats }: HeaderProps) {
       </div>
 
       <div className={styles.right}>
+        <AccountButtons className={styles.account} />
         <button
           type="button"
           className={styles.iconBtn}

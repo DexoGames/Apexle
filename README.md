@@ -11,7 +11,9 @@ Lives at **apexle.dexo.games**. Built to match the [dexo.games](https://www.dexo
 look but kept completely separate (its own repo, build, and deploy) so it can be changed
 or removed without touching the main site.
 
-Built with **React + TypeScript + Vite**, fully static (no backend). Real telemetry is
+Built with **React + TypeScript + Vite**, fully static. Signing in with a dexo.games
+account is optional: it keeps streaks and today's puzzle in step across devices, and shows how
+friends did. Real telemetry is
 extracted offline via [FastF1](https://github.com/theOehrly/Fast-F1) and bundled as JSON.
 
 ## Develop
@@ -36,6 +38,8 @@ src/
     data.ts         loads the JSON, daily/random corner selection
     useGame.ts       game state machine (daily/practice, guesses, win/lose)
     useStats.ts      per-difficulty streak stats
+  account/          dexo.games accounts: saves.ts is what gets kept. The dexo-*.js files are
+                    built by the Accounts project, so don't edit them here
   lib/              rng (daily seed), compare (scoring), share, storage
   components/       Header, Footer, TelemetryChart, GuessInput, ComparisonGrid,
                     DifficultyToggle, StatsModal, HowToPlayModal, ResultShare, Modal

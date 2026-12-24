@@ -2,7 +2,8 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import type { Corner, Difficulty } from "../types/corner";
 import { DIFFICULTY_CONFIG } from "../types/corner";
 import { compareGuess, type GuessResult } from "../lib/compare";
-import { load, save } from "../lib/storage";
+import { saves, type Today } from "../account/saves";
+import { save } from "../lib/storage";
 import { puzzleNumber } from "../lib/rng";
 import { recordResult } from "../lib/stats";
 import { dailyCorner, getCorner, randomCorner } from "./data";
@@ -11,12 +12,13 @@ export type Mode = "daily" | "practice";
 export type Status = "playing" | "won" | "lost";
 
 const PREF_KEY = "pref:difficulty";
-const dailyKey = (d: Difficulty, p: number) => `daily:${d}:${p}`;
 
-interface SavedDaily {
-  answerId: string;
-  guessIds: string[];
-  status: Status;
+/** Where today's daily was left, on this device or another one. */
+function savedDaily(d: Difficulty, puzzle: number, answerId: string): Pick<Today, "guessIds" | "status"> {
+  const saved = saves.get<Today>("today")[d];
+  return saved?.puzzle === puzzle && saved.answerId === answerId
+    ? saved
+    : { guessIds: [], status: "playing" };
 }
 
 export interface Game {
@@ -47,16 +49,19 @@ export function useGame(): Game {
   const [guessedIds, setGuessedIds] = useState<string[]>([]);
   const [status, setStatus] = useState<Status>("playing");
 
-  // restore a previously-saved daily session for today, once on mount
+  // restore today's saved daily on mount, and again if the account brings in
+  // progress from another device
   useEffect(() => {
-    const saved = load<SavedDaily | null>(dailyKey(initialDifficulty, puzzle), null);
-    if (saved && saved.answerId === answerId) {
+    if (mode !== "daily") return;
+    const restore = () => {
+      if (puzzle !== puzzleNumber()) return; // finishing yesterday's after midnight
+      const saved = savedDaily(difficulty, puzzle, answerId);
       setGuessedIds(saved.guessIds);
       setStatus(saved.status);
-    }
-    // run once; deliberately not reacting to later state changes
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+    };
+    restore();
+    return saves.onChange(restore);
+  }, [mode, difficulty, puzzle, answerId]);
 
   const begin = useCallback(
     (nextMode: Mode, nextDiff: Difficulty) => {
@@ -65,14 +70,9 @@ export function useGame(): Game {
       if (nextMode === "daily") {
         const ans = dailyCorner(nextDiff);
         setAnswerId(ans.id);
-        const saved = load<SavedDaily | null>(dailyKey(nextDiff, puzzle), null);
-        if (saved && saved.answerId === ans.id) {
-          setGuessedIds(saved.guessIds);
-          setStatus(saved.status);
-        } else {
-          setGuessedIds([]);
-          setStatus("playing");
-        }
+        const saved = savedDaily(nextDiff, puzzle, ans.id);
+        setGuessedIds(saved.guessIds);
+        setStatus(saved.status);
       } else {
         setAnswerId(randomCorner().id);
         setGuessedIds([]);
@@ -114,13 +114,11 @@ export function useGame(): Game {
       setStatus(nextStatus);
 
       if (mode === "daily") {
-        save(dailyKey(difficulty, puzzle), {
-          answerId,
-          guessIds: next,
-          status: nextStatus,
-        });
         if (nextStatus !== "playing") {
-          recordResult(difficulty, nextStatus === "won", next.length);
+          recordResult(difficulty, puzzle, nextStatus === "won", next.length);
+        }
+        if (puzzle === puzzleNumber()) {
+          saves.put("today", difficulty, { puzzle, answerId, guessIds: next, status: nextStatus });
         }
       }
     },

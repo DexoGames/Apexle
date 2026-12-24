@@ -1,5 +1,5 @@
 import type { Difficulty } from "../types/corner";
-import { load, save } from "./storage";
+import { saves, type Day } from "../account/saves";
 
 export interface Stats {
   played: number;
@@ -10,41 +10,42 @@ export interface Stats {
   dist: Record<number, number>;
 }
 
-const EMPTY: Stats = { played: 0, wins: 0, currentStreak: 0, maxStreak: 0, dist: {} };
-
-const statsKey = (d: Difficulty) => `stats:${d}`;
-
-export function readStats(difficulty: Difficulty): Stats {
-  return load<Stats>(statsKey(difficulty), { ...EMPTY, dist: {} });
-}
-
-/** Record a finished DAILY game and notify subscribers. Per-difficulty streaks. */
-export function recordResult(
-  difficulty: Difficulty,
-  won: boolean,
-  guesses: number,
-): Stats {
-  const s = readStats(difficulty);
-  s.played += 1;
-  if (won) {
-    s.wins += 1;
-    s.currentStreak += 1;
-    s.maxStreak = Math.max(s.maxStreak, s.currentStreak);
-    s.dist[guesses] = (s.dist[guesses] ?? 0) + 1;
-  } else {
-    s.currentStreak = 0;
+/** Works out the stats from each finished daily, on top of any older totals. */
+export function statsFrom(days: Record<string, Day>, past: Stats[] = []): Stats {
+  const s: Stats = { played: 0, wins: 0, currentStreak: 0, maxStreak: 0, dist: {} };
+  for (const p of past) {
+    s.played += p.played;
+    s.wins += p.wins;
+    s.currentStreak = Math.max(s.currentStreak, p.currentStreak);
+    s.maxStreak = Math.max(s.maxStreak, p.maxStreak);
+    for (const n in p.dist) s.dist[n] = (s.dist[n] ?? 0) + p.dist[n];
   }
-  save(statsKey(difficulty), s);
-  emit();
+  for (const puzzle of Object.keys(days).sort((a, b) => Number(a) - Number(b))) {
+    const { won, guesses } = days[puzzle];
+    s.played += 1;
+    if (won) {
+      s.wins += 1;
+      s.currentStreak += 1;
+      s.maxStreak = Math.max(s.maxStreak, s.currentStreak);
+      s.dist[guesses] = (s.dist[guesses] ?? 0) + 1;
+    } else {
+      s.currentStreak = 0;
+    }
+  }
   return s;
 }
 
-// --- tiny pub/sub so the stats modal stays in sync without prop drilling ---
-const listeners = new Set<() => void>();
-export function subscribeStats(fn: () => void): () => void {
-  listeners.add(fn);
-  return () => listeners.delete(fn);
+export function readStats(difficulty: Difficulty): Stats {
+  return statsFrom(saves.get<Day>(difficulty), saves.everyDevice<Stats>("past", difficulty));
 }
-function emit() {
-  listeners.forEach((fn) => fn());
+
+/** Record a finished DAILY game. The first result for a puzzle is the one that counts. */
+export function recordResult(
+  difficulty: Difficulty,
+  puzzle: number,
+  won: boolean,
+  guesses: number,
+): void {
+  if (saves.get(difficulty)[puzzle]) return;
+  saves.put(difficulty, String(puzzle), { won, guesses });
 }

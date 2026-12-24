@@ -6,6 +6,8 @@ import type { GuessResult } from "../../lib/compare";
 import { buildShare, copyToClipboard } from "../../lib/share";
 import { circuitShort } from "../../game/data";
 import { cx } from "../../lib/cx";
+import { FriendsToday } from "../../account/FriendsToday";
+import { SignInPrompt } from "../../account/SignInPrompt";
 import { Modal } from "../Modal/Modal";
 import { Button } from "../Button/Button";
 import styles from "./StatsModal.module.css";
@@ -92,6 +94,14 @@ export function StatsModal({ difficulty, onClose, result }: Props) {
         </div>
       )}
 
+      {result?.isDaily && (
+        <FriendsToday
+          difficulty={difficulty}
+          puzzle={result.puzzleNumber}
+          mine={{ won: result.status === "won", guesses: result.results.length }}
+        />
+      )}
+
       <div className={styles.row}>
         <Stat n={s.played} label="Played" />
         <Stat n={`${winPct}%`} label="Win" />
@@ -120,6 +130,7 @@ export function StatsModal({ difficulty, onClose, result }: Props) {
         </div>
       )}
       <p className={styles.note}>Daily results only. Streaks are tracked per difficulty.</p>
+      <SignInPrompt onOpen={onClose} />
     </Modal>
   );
 }
