@@ -1,10 +1,10 @@
 /* The dexo.games look: warm paper and brown, one loud colour, big plain headings
    and solid blocks with slightly crooked corners. */
 :root {
-    --orange: #e10600; /* racing red */
-    --orange-deep: #8f0400;
+    --orange: #c9211b; /* racing red */
+    --orange-deep: #8c1410;
     --orange-ink: #ffffff; /* text on it */
-    --orange-line: #ff3b2f; /* the same accent, for lines and text on black */
+    --orange-line: #f0544a; /* the same accent, for lines and text on black */
     --block: #15151e; /* solid blocks sitting on the orange */
 
     --black: #15151e;
@@ -23,16 +23,16 @@
     --red: #38383f;
     --purple: #7a2fc4; /* fastest of all, on F1's timing screens */
     --teal: #2f6b62;
-    --yellow: #ffd12e;
+    --yellow: #f2cb52;
 
     /* --- how close a guess was --- */
-    --fb-exact: #22d06a;
+    --fb-exact: #4cc07c;
     --fb-exact-ink: #06260f;
-    --fb-close: #ffd12e;
+    --fb-close: #f2cb52;
     --fb-close-ink: #2b1c02;
     --fb-far: #40404f;
     --fb-far-ink: #d5d5df;
-    --brake: #f0a020;
+    --brake: #e0a03c;
 
     --font-display: "Archivo", "Arial Black", system-ui, sans-serif;
     --font-text: "Titillium Web", system-ui, sans-serif;
@@ -51,7 +51,7 @@
     --dx-field: rgba(255, 255, 255, 0.45);
     --dx-hint: transparent;
     --dx-hint-top: 5px;
-    --dx-accent: #e10600;
+    --dx-accent: #c9211b;
     --dx-bad: #a3260f;
     --dx-badge: #b3261e;
     --dx-radius: 0px;
@@ -65,8 +65,8 @@
 
 /* --- pro difficulty: swap the accent to a racing-green theme, UI unchanged --- */
 :root[data-difficulty="pro"] {
-    --orange: #0f7a4c;
-    --orange-deep: #0b5c39;
+    --orange: #1d7350;
+    --orange-deep: #14563b;
     --orange-ink: #f0fbea;
     --orange-line: #37ab75;
     --block: #052b1a;

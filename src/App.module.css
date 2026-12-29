@@ -48,7 +48,7 @@
     gap: 0 clamp(20px, 3vw, 48px);
     padding: clamp(12px, 2.5svh, 24px) var(--gutter) clamp(10px, 2svh, 20px);
     background:
-        repeating-linear-gradient(112deg, transparent 0 22px, rgba(0, 0, 0, 0.07) 22px 44px),
+        repeating-linear-gradient(112deg, transparent 0 22px, rgba(0, 0, 0, 0.045) 22px 44px),
         linear-gradient(100deg, var(--orange) 45%, var(--orange-deep));
     color: var(--orange-ink);
 }
