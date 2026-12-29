@@ -1,6 +1,7 @@
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { CORNER_OPTIONS, type CornerOption } from "../../game/data";
 import { cx } from "../../lib/cx";
+import { useKeyboardRoom } from "./useKeyboardRoom";
 import styles from "./GuessInput.module.css";
 
 interface Props {
@@ -15,6 +16,9 @@ export function GuessInput({ onGuess, guessedIds, disabled }: Props) {
   const [q, setQ] = useState("");
   const [open, setOpen] = useState(false);
   const [hi, setHi] = useState(0);
+
+  const input = useRef<HTMLInputElement>(null);
+  const keyboard = useKeyboardRoom(input);
 
   const guessed = useMemo(() => new Set(guessedIds), [guessedIds]);
 
@@ -33,6 +37,8 @@ export function GuessInput({ onGuess, guessedIds, disabled }: Props) {
     setQ("");
     setOpen(false);
     setHi(0);
+    // on a phone, put the keyboard away to show how close it was
+    if ("guessing" in document.documentElement.dataset) input.current?.blur();
   };
 
   const onKey = (e: React.KeyboardEvent<HTMLInputElement>) => {
@@ -55,6 +61,7 @@ export function GuessInput({ onGuess, guessedIds, disabled }: Props) {
   return (
     <div className={styles.wrap}>
       <input
+        ref={input}
         className={styles.input}
         value={q}
         disabled={disabled}
@@ -64,8 +71,14 @@ export function GuessInput({ onGuess, guessedIds, disabled }: Props) {
           setOpen(true);
           setHi(0);
         }}
-        onFocus={() => setOpen(true)}
-        onBlur={() => setTimeout(() => setOpen(false), 120)}
+        onFocus={() => {
+          setOpen(true);
+          keyboard.enter();
+        }}
+        onBlur={() => {
+          keyboard.leave();
+          setTimeout(() => setOpen(false), 120);
+        }}
         onKeyDown={onKey}
         aria-label="Guess a corner"
         name="apexle-guess"

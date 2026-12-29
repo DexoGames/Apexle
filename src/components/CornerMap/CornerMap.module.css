@@ -61,3 +61,6 @@
     font-weight: 700;
     fill: var(--fb-exact);
 }
+
+/* folded up small beside the telemetry while a keyboard is up: the shape needs no name there */
+:root[data-guessing] .legend { display: none; }

@@ -9,7 +9,7 @@
     --wx: 3px;
     --wy: 4px;
     width: 100%;
-    padding: 12px 18px;
+    padding: 11px 16px;
     background: var(--cream);
     color: var(--ink);
     border: 0;
@@ -92,4 +92,9 @@
     margin-left: auto;
     font-size: 0.78rem;
     font-weight: 700;
+}
+
+/* the keyboard is up: as much of the list as fits above it (see useKeyboardRoom) */
+:root[data-guessing] .list {
+    max-height: max(84px, calc(var(--seen) - 100% - var(--fold) - 30px));
 }

@@ -46,7 +46,7 @@
     display: grid;
     grid-template: auto auto / minmax(0, 1fr) minmax(0, 1.36fr);
     gap: 0 clamp(20px, 3vw, 48px);
-    padding: clamp(14px, 3svh, 30px) var(--gutter) clamp(12px, 2.4svh, 24px);
+    padding: clamp(12px, 2.5svh, 24px) var(--gutter) clamp(10px, 2svh, 20px);
     background:
         repeating-linear-gradient(112deg, transparent 0 22px, rgba(0, 0, 0, 0.07) 22px 44px),
         linear-gradient(100deg, var(--orange) 45%, var(--orange-deep));
@@ -64,7 +64,7 @@
     font-style: italic;
     text-transform: uppercase;
     font-weight: 900;
-    font-size: clamp(2.4rem, min(5.35vw, 12.6svh), 6.6rem);
+    font-size: clamp(2.4rem, min(4.85vw, 11.4svh), 6rem);
     line-height: 0.9;
     letter-spacing: -0.045em;
 }
@@ -105,7 +105,7 @@
     position: relative;
     grid-area: 1 / 2 / 3 / 3;
     display: flex;
-    min-height: clamp(250px, 42svh, 460px);
+    min-height: clamp(240px, 38.5svh, 420px);
     padding: 0 var(--frame) var(--frame) 0;
 }
 
@@ -205,8 +205,8 @@
     .hero {
         display: flex;
         flex-direction: column;
-        gap: 8px;
-        padding-top: 10px;
+        gap: 7px;
+        padding-top: 8px;
     }
 
     .intro {
@@ -214,7 +214,7 @@
     }
 
     .title {
-        font-size: min(6.8vw, 3.4rem);
+        font-size: min(6.3vw, 3.2rem);
         line-height: 1;
         white-space: nowrap;
     }
@@ -258,7 +258,7 @@
     }
 
     .guesses {
-        padding: 6px 12px 22px;
+        padding: 5px 9px 20px;
     }
 }
 
@@ -267,4 +267,42 @@
         padding: 0 11px;
         font-size: 0.68rem;
     }
+}
+
+/* --- the keyboard is up on a phone: only the puzzle and the box, folded up small above it --- */
+:root[data-guessing] {
+    /* the puzzle's height */
+    --fold: clamp(104px, calc(var(--seen) * 0.42), 190px);
+}
+
+:root[data-guessing] header,
+:root[data-guessing] .intro {
+    display: none;
+}
+
+:root[data-guessing] .hero {
+    gap: 6px;
+    padding-block: 6px;
+}
+
+:root[data-guessing] .frame {
+    height: var(--fold);
+}
+
+:root[data-guessing] .puzzle {
+    flex-direction: row;
+    padding: 2px;
+}
+
+:root[data-guessing] .puzzle > * > * {
+    padding: 4px 8px;
+}
+
+:root[data-guessing] .puzzle svg {
+    flex: 1 1 0;
+    height: auto;
+}
+
+:root[data-guessing] .mapCell {
+    background: linear-gradient(var(--black-soft), var(--black-soft)) 0 50% / 3px 84% no-repeat;
 }

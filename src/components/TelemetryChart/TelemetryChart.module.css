@@ -110,3 +110,9 @@
     text-align: right;
     color: var(--bone-dim);
 }
+
+/* folded up small beside the map while a keyboard is up (see useKeyboardRoom) */
+:root[data-guessing] .legend { gap: 8px; min-height: 22px; }
+:root[data-guessing] .chip { gap: 4px; font-size: 0.7rem; }
+:root[data-guessing] .chip i { width: 9px; height: 9px; }
+:root[data-guessing] .dir { padding: 2px 8px; font-size: 0.7rem; }

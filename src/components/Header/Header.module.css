@@ -7,7 +7,7 @@
     align-items: center;
     justify-content: space-between;
     gap: 16px;
-    padding: 0 clamp(10px, 2.8vw, 40px);
+    padding: 0 clamp(10px, 2.2vw, 32px);
     background: var(--black);
     color: var(--bone);
 }
@@ -110,7 +110,7 @@
 
 @media (max-width: 560px) {
     .header {
-        --bar: 50px;
+        --bar: 46px;
         padding: 0 10px;
         gap: 4px;
     }

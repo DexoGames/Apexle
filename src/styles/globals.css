@@ -37,8 +37,8 @@
     --font-display: "Archivo", "Arial Black", system-ui, sans-serif;
     --font-text: "Titillium Web", system-ui, sans-serif;
 
-    --bar: 56px; /* top bar height */
-    --gutter: clamp(16px, 4vw, 72px);
+    --bar: 52px; /* top bar height */
+    --gutter: clamp(11px, 3.1vw, 56px);
 
     /* the shared account panel (src/account/dexo-account.js) */
     --dx-bg: #ffffff;
