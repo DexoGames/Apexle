@@ -1,69 +1,87 @@
+/* The dexo.games look: warm paper and brown, one loud colour, big plain headings
+   and solid blocks with slightly crooked corners. */
 :root {
-    /* --- single fixed palette (shared with dexo.games for visual consistency) --- */
-    --orange: #ff5a36;
-    --orange-deep: #cf4a25;
-    --orange-ink: #2a0f06; /* text on orange */
-    --orange-rgb: 255, 90, 54; /* same colour as --orange, as r, g, b for rgba() */
+    --orange: #e10600; /* racing red */
+    --orange-deep: #8f0400;
+    --orange-ink: #ffffff; /* text on it */
+    --orange-line: #ff3b2f; /* the same accent, for lines and text on black */
+    --block: #15151e; /* solid blocks sitting on the orange */
 
-    --black: #0d0d0d;
-    --black-soft: #171717; /* raised surfaces on black */
-    --black-soft-2: #1f1f1f; /* second-level raised surface */
-    --cream: #ece6db; /* warm paper */
-    --cream-soft: #e2dccf; /* alt paper / raised surfaces on cream */
+    --black: #15151e;
+    --black-soft: #23232f; /* raised surfaces on black */
+    --black-soft-2: #343443; /* second-level raised surface */
+    --cream: #ffffff; /* warm paper */
+    --cream-soft: #ececf0;
 
-    --ink: #14130f; /* text on cream */
-    --ink-dim: #6b6657; /* muted text on cream */
-    --bone: #ece6db; /* text on black */
-    --bone-dim: #8f897c; /* muted text on black */
+    --ink: #15151e; /* text on cream */
+    --ink-dim: #5d5d6b; /* muted text on cream */
+    --bone: #ffffff; /* text on black */
+    --bone-dim: #a5a5b5; /* muted text on black */
+    --line: rgba(255, 255, 255, 0.13);
 
-    --line-on-cream: rgba(20, 19, 15, 0.12);
-    --line-on-black: rgba(236, 230, 219, 0.10);
-    --line-strong: rgba(236, 230, 219, 0.22);
+    /* the other section colours on dexo.games */
+    --red: #38383f;
+    --purple: #7a2fc4; /* fastest of all, on F1's timing screens */
+    --teal: #2f6b62;
+    --yellow: #ffd12e;
 
-    /* gold award accent */
-    --gold: #e8b923;
-    --gold-ink: #3a2a02; /* text on gold */
+    /* --- how close a guess was --- */
+    --fb-exact: #22d06a;
+    --fb-exact-ink: #06260f;
+    --fb-close: #ffd12e;
+    --fb-close-ink: #2b1c02;
+    --fb-far: #40404f;
+    --fb-far-ink: #d5d5df;
+    --brake: #f0a020;
 
-    /* skill category accents (kept for parity with dexo.games) */
-    --cat-languages: #3aabff;
-    --cat-software: #2fe089;
-    --cat-other: #ffc83a;
+    --font-display: "Archivo", "Arial Black", system-ui, sans-serif;
+    --font-text: "Titillium Web", system-ui, sans-serif;
 
-    /* --- game feedback semantics (Wordle-style) --- */
-    --fb-exact: #2fe089; /* spot on / very close */
-    --fb-exact-ink: #06301c;
-    --fb-close: #e8b923; /* close-ish */
-    --fb-close-ink: #3a2a02;
-    --fb-far: #3a3833; /* far off */
-    --fb-far-ink: #c9c2b4;
-
-    --font-display: "Archivo Black", "Arial Black", system-ui, sans-serif;
-    --font-mono: "JetBrains Mono", ui-monospace, "Courier New", monospace;
-
-    --radius: 0px; /* everything is square */
-
-    --maxw: 760px; /* game board column width */
+    --bar: 56px; /* top bar height */
+    --gutter: clamp(16px, 4vw, 72px);
 
     /* the shared account panel (src/account/dexo-account.js) */
-    --dx-bg: var(--black-soft);
-    --dx-ink: var(--bone);
-    --dx-soft: var(--bone-dim);
-    --dx-line: var(--line-strong);
-    --dx-accent: var(--orange);
-    --dx-bad: #ff7a6b;
+    --dx-bg: #ffffff;
+    --dx-ink: #15151e;
+    --dx-soft: #5d5d6b;
+    --dx-line: rgba(21, 21, 30, 0.18);
+    --dx-edge: transparent;
+    --dx-button: rgba(21, 21, 30, 0.1);
+    --dx-button-hover: rgba(21, 21, 30, 0.18);
+    --dx-field: rgba(255, 255, 255, 0.45);
+    --dx-hint: transparent;
+    --dx-hint-top: 5px;
+    --dx-accent: #e10600;
+    --dx-bad: #a3260f;
+    --dx-badge: #b3261e;
     --dx-radius: 0px;
     --dx-pic: 0px;
-    --dx-border: 2px solid var(--orange);
-    --dx-font: var(--font-mono);
-    --dx-head: 400 1.5rem/1.15 var(--font-display);
+    --dx-border: 0;
+    --dx-clip: polygon(0 5px, 100% 0, calc(100% - 4px) 100%, 5px calc(100% - 4px));
+    --dx-button-clip: polygon(0 2px, 99.2% 0, 100% calc(100% - 1px), 2px 100%);
+    --dx-font: var(--font-text);
+    --dx-head: italic 900 1.3rem/1 var(--font-display);
 }
 
 /* --- pro difficulty: swap the accent to a racing-green theme, UI unchanged --- */
 :root[data-difficulty="pro"] {
     --orange: #0f7a4c;
     --orange-deep: #0b5c39;
-    --orange-ink: #eafbf1;
-    --orange-rgb: 15, 122, 76;
+    --orange-ink: #f0fbea;
+    --orange-line: #37ab75;
+    --block: #052b1a;
+}
+
+/* On cream paper, everything that was meant for black swaps over. */
+.paper,
+.dx {
+    --bone: var(--ink);
+    --bone-dim: var(--ink-dim);
+    --black-soft-2: var(--cream-soft);
+    --line: rgba(21, 21, 30, 0.16);
+    --orange-line: var(--orange-deep);
+    --fb-far: #d3d3dc;
+    --fb-far-ink: #33333f;
 }
 
 * {
@@ -79,45 +97,57 @@ html {
 }
 
 body {
-    font-family: var(--font-mono);
+    font-family: var(--font-text);
     background: var(--black);
     color: var(--bone);
-    line-height: 1.6;
+    line-height: 1.5;
     overflow-x: hidden;
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
 }
 
-/* --- self-hosted fonts (SIL OFL), copied from dexo.games --- */
+#root {
+    display: flex;
+    flex-direction: column;
+    min-height: 100svh;
+}
+
+/* --- self-hosted fonts (SIL OFL) --- */
 @font-face {
-    font-family: "Archivo Black";
-    src: url("/fonts/archivo-black-400.woff2") format("woff2");
+    font-family: "Archivo";
+    src: url("/fonts/archivo-latin-wdth-normal.woff2") format("woff2");
+    font-weight: 100 900;
+    font-stretch: 62% 125%;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Archivo";
+    src: url("/fonts/archivo-latin-wdth-italic.woff2") format("woff2");
+    font-weight: 100 900;
+    font-stretch: 62% 125%;
+    font-style: italic;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Titillium Web";
+    src: url("/fonts/titillium-web-latin-400-normal.woff2") format("woff2");
     font-weight: 400;
-    font-style: normal;
     font-display: swap;
 }
 
 @font-face {
-    font-family: "JetBrains Mono";
-    src: url("/fonts/jetbrains-mono-400.woff2") format("woff2");
-    font-weight: 400;
-    font-style: normal;
+    font-family: "Titillium Web";
+    src: url("/fonts/titillium-web-latin-600-normal.woff2") format("woff2");
+    font-weight: 500 600;
     font-display: swap;
 }
 
 @font-face {
-    font-family: "JetBrains Mono";
-    src: url("/fonts/jetbrains-mono-500.woff2") format("woff2");
-    font-weight: 500;
-    font-style: normal;
-    font-display: swap;
-}
-
-@font-face {
-    font-family: "JetBrains Mono";
-    src: url("/fonts/jetbrains-mono-700.woff2") format("woff2");
-    font-weight: 700;
-    font-style: normal;
+    font-family: "Titillium Web";
+    src: url("/fonts/titillium-web-latin-700-normal.woff2") format("woff2");
+    font-weight: 700 900;
     font-display: swap;
 }
 
@@ -130,13 +160,54 @@ button {
     color: inherit;
 }
 
-/* keyboard focus ring in the brand colour */
 :focus-visible {
-    outline: 2px solid var(--orange);
+    outline: 3px solid currentColor;
     outline-offset: 2px;
 }
 
 ::selection {
     background: var(--orange);
     color: var(--orange-ink);
+}
+
+/* --- shapes that lean forwards ---
+   dexo.games' boxes are slightly crooked. These all lean the same way, as if
+   they were moving. --wx is how far. */
+.wonk {
+    --wx: 5px;
+    clip-path: polygon(var(--wx) 0, 100% 0, calc(100% - var(--wx)) 100%, 0 100%);
+    transition: clip-path 0.2s ease;
+}
+
+@media (hover: hover) {
+    button.wonk:hover:not(:disabled) { clip-path: polygon(calc(var(--wx) * 1.9) 0, 100% 0, calc(100% - var(--wx) * 1.9) 100%, 0 100%); }
+}
+
+/* a cut-off outline is hard to see, so focused things go back to square */
+.wonk:focus-visible { clip-path: none; }
+
+/* --- a strip of kerb --- */
+.kerb {
+    height: clamp(12px, 1.3vw, 20px);
+    background: repeating-linear-gradient(112deg, var(--orange) 0 clamp(26px, 3.4vw, 52px), #ffffff 0 calc(2 * clamp(26px, 3.4vw, 52px)));
+}
+
+/* --- section joints, as on dexo.games: each section's top edge slopes --- */
+.joint {
+    --slope: clamp(9px, 1.4vw, 22px);
+    position: relative;
+}
+
+.joint::before {
+    content: "";
+    position: absolute;
+    inset: auto 0 calc(100% - 1px);
+    height: var(--slope);
+    background: inherit;
+    clip-path: polygon(0 100%, 100% 0, 100% 100%);
+    pointer-events: none;
+}
+
+section.joint::before {
+    clip-path: polygon(0 0, 100% 100%, 0 100%);
 }

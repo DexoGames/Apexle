@@ -1,36 +1,38 @@
 .wrap {
-    padding: 12px 14px 6px;
-}
-
-@media (max-width: 560px) {
-    .wrap {
-        padding: 8px 12px 4px;
-    }
-
-    .legend {
-        margin-bottom: 4px;
-    }
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+    padding: 12px 16px 8px;
 }
 
 .legend {
     display: flex;
     align-items: center;
     gap: 16px;
-    margin-bottom: 8px;
+    min-height: 26px;
+    margin-bottom: 6px;
+}
+
+@media (max-width: 560px) {
+    .wrap {
+        padding: 8px 14px 6px;
+    }
+
+    .legend {
+        gap: 12px;
+        margin-bottom: 2px;
+    }
 }
 
 .dir {
+    composes: wonk from global;
     margin-left: auto;
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    font-size: 0.62rem;
+    padding: 3px 11px;
+    background: var(--orange);
+    color: var(--orange-ink);
+    font-size: 0.8rem;
     font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.1em;
-    color: var(--orange);
-    border: 1px solid var(--orange);
-    padding: 3px 9px;
     white-space: nowrap;
 }
 
@@ -38,80 +40,73 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    font-size: 0.6rem;
-    text-transform: uppercase;
-    letter-spacing: 0.1em;
+    font-size: 0.8rem;
+    font-weight: 600;
     color: var(--bone-dim);
 }
 
 .chip i {
     width: 12px;
-    height: 4px;
-    display: inline-block;
+    height: 12px;
 }
 
-.swSpeed {
-    background: var(--orange);
-}
-
-.swThrottle {
-    background: var(--fb-exact);
-}
-
-.swBrake {
-    background: #e23b3b;
-}
+.swSpeed { background: var(--orange-line); }
+.swThrottle { background: var(--fb-exact); }
+.swBrake { background: var(--brake); }
 
 .svg {
+    flex: 1 1 0;
     width: 100%;
-    height: auto;
+    min-height: 0;
     display: block;
 }
 
+@media (max-width: 820px) {
+    .svg { flex: none; height: clamp(118px, 32vw, 230px); }
+    .distance { display: none; }
+}
+
 .grid {
-    stroke: var(--line-on-black);
+    stroke: var(--line);
     stroke-width: 1;
 }
 
 .baseline {
-    stroke: var(--line-strong);
+    stroke: var(--bone-dim);
     stroke-width: 1;
 }
 
 .apexLine {
     stroke: var(--bone-dim);
-    stroke-width: 1;
-    stroke-dasharray: 3 4;
-    opacity: 0.5;
+    stroke-width: 1.5;
+    stroke-dasharray: 3 5;
+    opacity: 0.7;
 }
 
 .speed {
     fill: none;
-    stroke: var(--orange);
-    stroke-width: 3;
+    stroke: var(--orange-line);
+    stroke-width: 3.5;
     stroke-linejoin: round;
     stroke-linecap: round;
-    filter: drop-shadow(0 0 4px rgba(var(--orange-rgb), 0.45));
 }
 
 .throttle {
-    fill: rgba(47, 224, 137, 0.30);
-    stroke: var(--fb-exact);
-    stroke-width: 1.5;
+    fill: color-mix(in srgb, var(--fb-exact) 55%, var(--black-soft));
 }
 
 .brake {
-    fill: rgba(226, 59, 59, 0.32);
+    fill: color-mix(in srgb, var(--brake) 75%, var(--black-soft));
 }
 
-.cap,
-.capRight {
-    font-family: var(--font-mono);
-    font-size: 11px;
-    letter-spacing: 0.16em;
-    fill: var(--bone-dim);
+/* the chart stretches to fit, so its lines keep their own thickness */
+.svg * {
+    vector-effect: non-scaling-stroke;
 }
 
-.capRight {
-    text-anchor: end;
+.distance {
+    margin-top: 2px;
+    font-size: 0.8rem;
+    text-align: right;
+    color: var(--bone-dim);
 }

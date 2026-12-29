@@ -1,69 +1,59 @@
 .footer {
-    margin-top: 10px;
-    padding: 8px 20px 10px;
-    border-top: 2px solid var(--orange);
-    background: var(--black);
+    margin-top: auto;
+    padding-top: calc(2 * var(--check) + 22px);
+    --check: clamp(11px, 1.1vw, 18px);
+    background:
+        conic-gradient(#ffffff 25%, var(--black) 0 50%, #ffffff 0 75%, var(--black) 0) 0 0 / calc(2 * var(--check)) calc(2 * var(--check)) repeat-x
+        var(--black);
 }
 
 .inner {
-    max-width: var(--maxw);
-    margin: 0 auto;
+    padding: 0 var(--gutter) 14px;
     display: flex;
-    flex-direction: column;
-    gap: 6px;
-    text-align: center;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 6px 32px;
 }
 
 .disclaimer {
-    font-family: var(--font-mono);
-    font-size: 0.62rem;
+    font-size: 0.76rem;
     line-height: 1.5;
     color: var(--bone-dim);
+    max-width: 74ch;
+    text-wrap: pretty;
 }
 
-.disclaimer a {
+.disclaimer a,
+.meta a {
     color: var(--bone);
-    text-decoration: underline;
     text-underline-offset: 2px;
 }
 
-.disclaimer a:hover {
-    color: var(--orange);
-}
-
 .meta {
-    font-family: var(--font-mono);
-    font-size: 0.66rem;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
+    font-size: 0.8rem;
     color: var(--bone-dim);
 }
 
-.meta a {
-    color: var(--orange);
-    text-decoration: none;
-}
-
-.meta a:hover {
-    text-decoration: underline;
-}
-
 .sep {
-    margin: 0 10px;
-    color: var(--line-strong);
+    margin: 0 4px;
 }
 
-@media (max-width: 560px) {
-    .footer {
-        padding: 6px 16px 8px;
-    }
+/* the big faint name, as at the bottom of dexo.games */
+.bigNameWrap {
+    overflow: hidden;
+}
 
-    .inner {
-        gap: 4px;
-    }
-
-    .disclaimer {
-        font-size: 0.56rem;
-        line-height: 1.4;
-    }
+.bigName {
+    display: block;
+    font-family: var(--font-display);
+    font-stretch: 125%;
+    font-style: italic;
+    text-transform: uppercase;
+    font-weight: 900;
+    font-size: 19.6vw;
+    letter-spacing: -0.03em;
+    line-height: 0.95;
+    white-space: nowrap;
+    color: color-mix(in srgb, currentColor 7%, transparent);
+    user-select: none;
 }

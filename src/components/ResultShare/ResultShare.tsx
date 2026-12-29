@@ -45,13 +45,16 @@ export function ResultShare({
   };
 
   return (
-    <div className={cx(styles.box, won ? styles.won : styles.lost)}>
+    <section className={cx(styles.box, won ? styles.won : styles.lost)}>
+      <div>
       <div className={styles.headline}>{won ? "Nailed it!" : "Out of laps"}</div>
       <p className={styles.reveal}>
         It was <b>{circuitShort(answer.circuitId)}</b>,{" "}
         {answer.name ?? `Turn ${answer.number}`}
         {answer.name ? ` (T${answer.number})` : ""}.
       </p>
+      </div>
+      <div>
 
       {/* score bar */}
       <div className={styles.scoreWrap}>
@@ -90,6 +93,7 @@ export function ResultShare({
       {!isDaily && (
         <p className={styles.practiceNote}>Practice round, not counted in your streak.</p>
       )}
-    </div>
+      </div>
+    </section>
   );
 }

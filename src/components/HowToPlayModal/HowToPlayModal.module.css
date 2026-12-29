@@ -1,21 +1,20 @@
 .lead {
-    font-size: 0.86rem;
-    line-height: 1.6;
-    margin-bottom: 14px;
+    font-size: 1.02rem;
+    font-weight: 700;
+    margin-bottom: 10px;
 }
 
 .p {
-    font-size: 0.8rem;
-    line-height: 1.6;
-    color: var(--bone);
+    font-size: 0.92rem;
     margin-bottom: 14px;
 }
 
 .legend {
+    composes: wonk from global;
     display: flex;
     flex-wrap: wrap;
-    gap: 14px;
-    padding: 12px;
+    gap: 8px 16px;
+    padding: 12px 14px;
     background: var(--black-soft-2);
     margin-bottom: 14px;
 }
@@ -23,41 +22,33 @@
 .legendItem {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
-    font-size: 0.7rem;
-    color: var(--bone);
+    gap: 7px;
+    font-size: 0.86rem;
 }
 
 .legendItem i {
     width: 16px;
     height: 16px;
-    display: inline-block;
 }
 
-.swExact {
-    background: var(--fb-exact);
-}
-
-.swClose {
-    background: var(--fb-close);
-}
-
-.swFar {
-    background: var(--fb-far);
-}
+.swExact { background: var(--fb-exact); }
+.swClose { background: var(--fb-close); }
+.swFar { background: var(--fb-far); }
 
 .arrow {
-    color: var(--orange);
+    font-size: 0.76rem;
 }
 
 .h {
-    font-family: var(--font-mono);
-    font-weight: 700;
-    font-size: 0.72rem;
+    font-family: var(--font-display);
+    font-stretch: 125%;
+    font-style: italic;
     text-transform: uppercase;
-    letter-spacing: 0.08em;
-    color: var(--orange);
-    margin: 18px 0 8px;
+    font-weight: 900;
+    font-size: 0.95rem;
+    line-height: 1;
+    letter-spacing: -0.02em;
+    margin: 20px 0 8px;
 }
 
 .attrs,
@@ -65,13 +56,12 @@
     list-style: none;
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: 4px;
 }
 
 .attrs li,
 .diffs li {
-    font-size: 0.76rem;
-    line-height: 1.5;
+    font-size: 0.9rem;
     color: var(--bone-dim);
 }
 
@@ -82,7 +72,6 @@
 
 .note {
     margin-top: 18px;
-    font-size: 0.68rem;
-    line-height: 1.6;
+    font-size: 0.84rem;
     color: var(--bone-dim);
 }

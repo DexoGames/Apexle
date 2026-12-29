@@ -5,7 +5,7 @@ import { saves, type Day } from "./saves";
 import { loadAccount } from "./useAccount";
 import styles from "./Account.module.css";
 
-const COLOUR: Record<Difficulty, string> = { rookie: "#ff5a36", pro: "#1c9a63", legend: "#e8b923" };
+const COLOUR: Record<Difficulty, string> = { rookie: "#ff6b2c", pro: "#1c9a63", legend: "#e8b923" };
 
 function make(tag: string, className: string, text = "") {
   const el = document.createElement(tag);

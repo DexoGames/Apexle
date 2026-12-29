@@ -1,22 +1,20 @@
 .scroll {
     overflow-x: auto;
-    margin-top: 10px;
-    /* faint edge so it's clear the grid scrolls horizontally on small screens */
-    -webkit-overflow-scrolling: touch;
+    margin-top: 2px;
 }
 
 .grid {
     display: grid;
-    grid-template-columns: minmax(120px, 1.4fr) repeat(var(--attr-cols), minmax(60px, 1fr));
+    grid-template-columns: 46px minmax(150px, 1.7fr) repeat(var(--attr-cols), minmax(60px, 1fr));
     gap: 3px;
     min-width: 540px;
 }
 
 .head {
-    padding: 6px 4px;
-    font-size: 0.56rem;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
+    padding: 4px 2px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    line-height: 1.15;
     color: var(--bone-dim);
     text-align: center;
     align-self: end;
@@ -24,109 +22,98 @@
 
 .cornerHead {
     text-align: left;
-    padding-left: 8px;
+    padding-left: 14px;
 }
 
+/* the block down the left says how close the circuit is */
 .cornerCell {
+    composes: wonk from global;
+    --hint: transparent;
     display: flex;
     flex-direction: column;
     justify-content: center;
-    gap: 2px;
-    padding: 5px 8px;
-    min-height: 38px;
-    background: var(--black-soft-2);
-    border-left: 3px solid transparent;
-    position: relative;
+    padding: 4px 8px 4px 20px;
+    min-height: clamp(34px, 5svh, 46px);
+    background: linear-gradient(97deg, var(--hint) var(--bar-w, 11px), var(--black-soft-2) calc(var(--bar-w, 11px) + 0.5px));
 }
 
-/* hint active + same circuit */
-.sameCircuit {
-    border-left-color: var(--fb-exact);
-}
+.sameCircuit { --hint: var(--fb-exact); }
+.sameRegion { --hint: var(--fb-close); }
+.diffCircuit { --hint: var(--bone-dim); }
 
-/* hint active + same region of the world (close-ish) */
-.sameRegion {
-    border-left-color: var(--fb-close);
-}
-
-/* hint active + different circuit */
-.diffCircuit {
-    border-left-color: var(--fb-far);
-}
-
-/* hint disabled in this difficulty — dashed so it reads as "not applicable" */
+/* hint disabled in this difficulty */
 .hintOff {
-    border-left: 3px dashed var(--line-strong);
+    padding-left: 10px;
+    background: var(--black-soft-2);
 }
 
-/* highlight the best guess row on game over */
-.bestRow {
-    outline: 1px solid var(--orange);
-    outline-offset: -1px;
+/* which lap, down the left as on the timing tower */
+.pos {
+    composes: wonk from global;
+    display: grid;
+    place-items: center;
+    background: var(--black);
+    color: #ffffff;
+    font-family: var(--font-display);
+    font-stretch: 125%;
+    font-style: italic;
+    text-transform: uppercase;
+    font-weight: 900;
+    font-size: 1.05rem;
 }
+
+/* the best guess, on game over */
+.best { background: var(--orange); color: var(--orange-ink); }
+.pos.next { background: var(--black-soft); color: var(--ink-dim); }
 
 .cName {
-    font-size: 0.62rem;
+    font-size: 0.78rem;
     line-height: 1.15;
-    color: var(--bone);
 }
 
 .cTurn {
-    font-size: 0.7rem;
-    font-weight: 700;
-    color: var(--orange);
+    font-size: 0.86rem;
+    font-weight: 800;
     line-height: 1.15;
+    color: var(--orange-line);
 }
 
 .cCode {
     margin-left: 5px;
-    font-size: 0.56rem;
-    font-weight: 400;
+    font-size: 0.72rem;
+    font-weight: 500;
     color: var(--bone-dim);
-    opacity: 0.65;
 }
 
 .cell {
+    composes: wonk from global;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 1px;
-    min-height: 38px;
-    padding: 4px 2px;
+    min-height: clamp(34px, 5svh, 46px);
+    padding: 3px 2px;
     text-align: center;
 }
 
 .val {
-    font-size: 0.66rem;
-    font-weight: 700;
+    font-size: 0.86rem;
+    font-weight: 800;
     line-height: 1.1;
 }
 
 .arrow {
-    font-size: 0.62rem;
-    line-height: 1;
+    font-size: 0.66rem;
+    line-height: 1.1;
 }
 
-.exact {
-    background: var(--fb-exact);
-    color: var(--fb-exact-ink);
-}
+.exact { background: var(--fb-exact); color: var(--fb-exact-ink); }
+.close { background: var(--fb-close); color: var(--fb-close-ink); }
+.far { background: var(--fb-far); color: var(--fb-far-ink); }
 
-.close {
-    background: var(--fb-close);
-    color: var(--fb-close-ink);
-}
-
-.far {
-    background: var(--fb-far);
-    color: var(--fb-far-ink);
-}
-
-.empty {
-    background: transparent;
-    border: 1px dashed var(--line-on-black);
-    min-height: 38px;
+.empty,
+.cornerCell.empty {
+    background: color-mix(in srgb, var(--black-soft) 65%, transparent);
 }
 
 @media (max-width: 560px) {
@@ -140,53 +127,33 @@
     .grid {
         min-width: 0;
         gap: 2px;
-        grid-template-columns: minmax(80px, 1.25fr) repeat(var(--attr-cols), minmax(0, 1fr));
+        grid-template-columns: 20px minmax(76px, 1.3fr) repeat(var(--attr-cols), minmax(0, 1fr));
     }
 
     .head {
-        padding: 5px 1px;
-        font-size: 0.48rem;
-        letter-spacing: 0.02em;
+        padding: 4px 0;
+        font-size: 0.6rem;
     }
 
-    .cornerHead {
-        padding-left: 6px;
-    }
+    .cornerHead { padding-left: 10px; }
+    .pos { --wx: 3px; font-size: 0.72rem; }
+    .cell, .cornerCell { --wx: 3px; }
 
     .cornerCell {
-        padding: 3px 5px;
+        --bar-w: 6px;
+        padding: 2px 1px 2px 10px;
+        overflow-wrap: anywhere;
     }
 
-    .cName {
-        font-size: 0.5rem;
-        line-height: 1.1;
-    }
-
-    .cTurn {
-        font-size: 0.54rem;
-        line-height: 1.1;
-    }
-
-    .cCode {
-        margin-left: 3px;
-        font-size: 0.46rem;
-    }
-
-    .cell {
-        padding: 2px 1px;
-    }
-
-    .val {
-        font-size: 0.52rem;
-    }
-
-    .arrow {
-        font-size: 0.48rem;
-    }
+    .cName { font-size: 0.62rem; line-height: 1.1; }
+    .cTurn { font-size: 0.66rem; line-height: 1.1; }
+    .cCode { margin-left: 3px; font-size: 0.56rem; }
+    .cell { padding: 2px 4px; }
+    .val { font-size: 0.66rem; }
+    .arrow { font-size: 0.5rem; }
 
     .cornerCell,
-    .cell,
-    .empty {
-        min-height: 26px;
+    .cell {
+        min-height: 30px;
     }
 }

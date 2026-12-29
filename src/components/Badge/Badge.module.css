@@ -1,28 +1,14 @@
 .badge {
+    composes: wonk from global;
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    padding: 5px 10px;
-    font-family: var(--font-mono);
+    padding: 4px 11px;
     font-weight: 700;
-    font-size: 0.65rem;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
+    font-size: 0.74rem;
     white-space: nowrap;
 }
 
-.default {
-    background: var(--orange);
-    color: var(--orange-ink);
-}
-
-.award {
-    background: var(--gold);
-    color: var(--gold-ink);
-}
-
-.muted {
-    background: var(--black-soft-2);
-    color: var(--bone-dim);
-    border: 1px solid var(--line-on-black);
-}
+.default { background: var(--orange); color: var(--orange-ink); }
+.award { background: var(--yellow); color: var(--fb-close-ink); }
+.muted { background: var(--black-soft-2); color: var(--bone-dim); }

@@ -7,8 +7,8 @@ interface Props {
   shape: ShapePoint[];
 }
 
-// viewBox geometry — a short landscape panel so it sits low beside the telemetry
-const W = 420;
+// viewBox geometry — about as tall as it is wide, beside the telemetry
+const W = 260;
 const H = 250;
 const PAD = 22;
 
@@ -45,7 +45,7 @@ export function CornerMap({ shape }: Props) {
   return (
     <div className={styles.wrap}>
       <div className={styles.legend}>
-        <span className={styles.cap}>CORNER MAP</span>
+        <span className={styles.cap}>Corner map</span>
       </div>
 
       <svg
@@ -58,9 +58,9 @@ export function CornerMap({ shape }: Props) {
         <polyline points={geom.line} className={styles.path} />
 
         {/* apex */}
-        <circle cx={geom.apex.x} cy={geom.apex.y} r={6} className={styles.apex} />
-        <text x={geom.apex.x + 11} y={geom.apex.y + 4} className={styles.apexLabel}>
-          APEX
+        <circle cx={geom.apex.x} cy={geom.apex.y} r={8} className={styles.apex} />
+        <text x={geom.apex.x + 16} y={geom.apex.y + 7} className={styles.apexLabel}>
+          Apex
         </text>
       </svg>
     </div>

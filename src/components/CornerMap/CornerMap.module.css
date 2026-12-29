@@ -1,62 +1,63 @@
 .wrap {
-    width: 100%;
-    padding: 12px 14px 6px;
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+    padding: 12px 16px 8px;
 }
 
 .legend {
     display: flex;
     align-items: center;
-    gap: 16px;
+    min-height: 26px;
     margin-bottom: 6px;
 }
 
 .cap {
-    font-family: var(--font-mono);
-    font-size: 0.62rem;
-    font-weight: 700;
-    letter-spacing: 0.16em;
+    font-size: 0.8rem;
+    font-weight: 600;
     color: var(--bone-dim);
 }
 
 .svg {
+    flex: 1 1 0;
     width: 100%;
-    height: auto;
+    min-height: 0;
     display: block;
 }
 
 /* stacked full-width on mobile — cap height so it doesn't dominate the page */
 @media (max-width: 560px) {
     .wrap {
-        padding: 8px 12px 4px;
+        padding: 6px 14px 6px;
     }
 
     .legend {
-        margin-bottom: 4px;
+        margin-bottom: 0;
     }
 
     .svg {
-        max-height: 92px;
+        flex: none;
+        height: 92px;
     }
 }
 
 .path {
     fill: none;
-    stroke: var(--orange);
-    stroke-width: 4;
+    stroke: var(--orange-line);
+    stroke-width: 8;
     stroke-linejoin: round;
     stroke-linecap: round;
-    filter: drop-shadow(0 0 5px rgba(var(--orange-rgb), 0.45));
 }
 
 .apex {
     fill: var(--black-soft);
     stroke: var(--fb-exact);
-    stroke-width: 3;
+    stroke-width: 4;
 }
 
 .apexLabel {
-    font-family: var(--font-mono);
-    font-size: 11px;
-    letter-spacing: 0.14em;
+    font-size: 21px;
+    font-weight: 700;
     fill: var(--fb-exact);
 }

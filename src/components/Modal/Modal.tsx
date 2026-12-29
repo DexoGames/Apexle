@@ -7,7 +7,7 @@ interface ModalProps {
   children: ReactNode;
 }
 
-/** Square, bordered modal in the dexo.games style. Esc / backdrop click closes. */
+/** A sheet of paper in the dexo.games style. Esc / backdrop click closes. */
 export function Modal({ title, onClose, children }: ModalProps) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {

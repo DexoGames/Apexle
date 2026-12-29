@@ -52,7 +52,7 @@ export function StatsModal({ difficulty, onClose, result }: Props) {
   };
 
   return (
-    <Modal title={`Stats — ${cfg.label}`} onClose={onClose}>
+    <Modal title={`${cfg.label} stats`} onClose={onClose}>
       {result && (
         <div
           className={cx(styles.result, result.status === "won" ? styles.won : styles.lost)}

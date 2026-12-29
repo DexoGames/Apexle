@@ -12,10 +12,10 @@ interface Props {
 
 // viewBox geometry (kept short so it sits beside the corner map without scrolling)
 const W = 720;
-const H = 240;
-const PAD_L = 16;
-const PAD_R = 16;
-const SPEED_TOP = 34;
+const H = 226;
+const PAD_L = 0;
+const PAD_R = 0;
+const SPEED_TOP = 8;
 const SPEED_BOT = 157;
 const INP_TOP = 171;
 const INP_BOT = 224;
@@ -23,7 +23,7 @@ const INP_BOT = 224;
 /**
  * The puzzle: an anonymised speed/throttle/brake trace for one corner. No axis
  * numbers, no track shape — just the telemetry signature. Hand-rolled SVG to
- * match the brutalist, dependency-light house style.
+ * keep the site light on dependencies.
  */
 export function TelemetryChart({ trace, channels, direction, apexD }: Props) {
   const geom = useMemo(() => {
@@ -135,14 +135,8 @@ export function TelemetryChart({ trace, channels, direction, apexD }: Props) {
         {/* speed trace */}
         <polyline points={geom.speedLine} className={styles.speed} />
 
-        {/* captions (no scale values) */}
-        <text x={PAD_L} y={SPEED_TOP - 14} className={styles.cap}>
-          SPEED
-        </text>
-        <text x={W - PAD_R} y={H - 4} className={styles.capRight}>
-          DISTANCE →
-        </text>
       </svg>
+      <div className={styles.distance}>Distance →</div>
     </div>
   );
 }

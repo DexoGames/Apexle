@@ -1,24 +1,23 @@
 import { AccountButtons } from "../../account/AccountButtons";
+import type { ReactNode } from "react";
 import styles from "./Header.module.css";
 
 interface HeaderProps {
   onHowTo?: () => void;
   onStats?: () => void;
+  /** the tabs, beside the wordmark */
+  children?: ReactNode;
 }
 
-/** Fixed top bar in the dexo.games style: status + APEXLE wordmark + icon actions. */
-export function Header({ onHowTo, onStats }: HeaderProps) {
+/** Fixed top bar in the dexo.games style: Apexle wordmark + icon actions. */
+export function Header({ onHowTo, onStats, children }: HeaderProps) {
   return (
     <header className={styles.header}>
-      <div className={styles.left}>
-        <span className={styles.status}>
-          <span className={styles.dot} />
-          Daily
-        </span>
-        <span className={styles.brand}>
-          Apex<span className={styles.brandAccent}>le</span>
-        </span>
-      </div>
+      <span className={styles.brand}>
+        Apex<span className={styles.brandAccent}>le</span>
+      </span>
+
+      <nav className={styles.tabs}>{children}</nav>
 
       <div className={styles.right}>
         <AccountButtons className={styles.account} />
@@ -60,7 +59,7 @@ export function Header({ onHowTo, onStats }: HeaderProps) {
           target="_blank"
           rel="noopener noreferrer"
         >
-          dexo.games&nbsp;&#8599;
+          Dexo.<span>Games</span>
         </a>
       </div>
     </header>

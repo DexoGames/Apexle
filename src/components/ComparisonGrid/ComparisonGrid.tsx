@@ -31,6 +31,7 @@ export function ComparisonGrid({ results, maxGuesses, showCircuitHint, bestRowIn
         style={{ "--attr-cols": attrs.length } as CSSProperties}
       >
         {/* header */}
+        <div />
         <div className={cx(styles.head, styles.cornerHead)}>Corner</div>
         {attrs.map((a) => (
           <div key={a.key} className={styles.head} title={`${a.label}${a.unit ? ` (${a.unit})` : ""}`}>
@@ -41,6 +42,7 @@ export function ComparisonGrid({ results, maxGuesses, showCircuitHint, bestRowIn
         {/* guesses */}
         {results.map((r, ri) => (
           <Fragment key={ri}>
+            <div className={cx(styles.pos, bestRowIndex === ri && styles.best)}>{ri + 1}</div>
             <div
               className={cx(
                 styles.cornerCell,
@@ -51,7 +53,6 @@ export function ComparisonGrid({ results, maxGuesses, showCircuitHint, bestRowIn
                   : r.sameRegion
                   ? styles.sameRegion
                   : styles.diffCircuit,
-                bestRowIndex === ri && styles.bestRow,
               )}
             >
               <span className={styles.cName}>{circuitShort(r.corner.circuitId)}</span>
@@ -74,6 +75,7 @@ export function ComparisonGrid({ results, maxGuesses, showCircuitHint, bestRowIn
         {/* remaining slots */}
         {Array.from({ length: emptyRows }).map((_, i) => (
           <Fragment key={`e${i}`}>
+            <div className={cx(styles.pos, styles.next)}>{results.length + i + 1}</div>
             <div className={cx(styles.cornerCell, styles.empty)} />
             {attrs.map((a) => (
               <div key={a.key} className={cx(styles.cell, styles.empty)} />

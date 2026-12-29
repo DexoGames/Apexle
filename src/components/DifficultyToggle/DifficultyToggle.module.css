@@ -1,36 +1,26 @@
 .group {
     display: inline-flex;
-    border: 2px solid var(--line-strong);
+    gap: 3px;
 }
 
 .btn {
-    padding: 8px 14px;
-    background: transparent;
-    color: var(--bone-dim);
-    border: none;
-    border-right: 2px solid var(--line-strong);
-    font-family: var(--font-mono);
+    composes: wonk from global;
+    padding: 7px 16px;
+    background: color-mix(in srgb, currentColor 12%, transparent);
+    color: inherit;
+    border: 0;
     font-weight: 700;
-    font-size: 0.68rem;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
+    font-size: 0.86rem;
     cursor: pointer;
-    transition: background 0.15s ease, color 0.15s ease;
-}
-
-.btn:last-child {
-    border-right: none;
+    transition: background 0.15s ease, color 0.15s ease, clip-path 0.2s ease;
 }
 
 .btn:hover {
-    color: var(--bone);
+    background: color-mix(in srgb, currentColor 22%, transparent);
 }
 
-.active {
-    background: var(--orange);
-    color: var(--orange-ink);
-}
-
+.active,
 .active:hover {
+    background: var(--orange);
     color: var(--orange-ink);
 }

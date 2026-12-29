@@ -21,9 +21,12 @@ export function Footer() {
           <a href="https://www.dexo.games" target="_blank" rel="noopener noreferrer">
             dexo.games
           </a>
-          <span className={styles.sep}>//</span>
+          <span className={styles.sep}>·</span>
           &copy; {new Date().getFullYear()} Dexter Smith
         </p>
+      </div>
+      <div className={styles.bigNameWrap} aria-hidden="true">
+        <span className={styles.bigName}>Apexle</span>
       </div>
     </footer>
   );

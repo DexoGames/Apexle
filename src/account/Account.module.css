@@ -4,7 +4,7 @@
     grid-template-columns: auto 1fr;
     gap: 4px 12px;
     margin-top: 12px;
-    font-size: 0.8rem;
+    font-size: 0.92rem;
 }
 
 .row:last-child {
@@ -19,8 +19,8 @@
 .bar {
     grid-column: 1 / -1;
     display: flex;
-    height: 6px;
-    background: var(--line-on-black);
+    height: 10px;
+    background: var(--line);
 }
 
 .win {
@@ -37,14 +37,18 @@
 
 .heading {
     margin: 18px 0 8px;
-    font-family: var(--font-mono);
-    font-size: 0.8rem;
-    font-weight: 400;
-    color: var(--bone-dim);
+    font-family: var(--font-display);
+    font-stretch: 125%;
+    font-style: italic;
+    text-transform: uppercase;
+    font-size: 1.1rem;
+    font-weight: 900;
+    line-height: 1;
+    letter-spacing: -0.02em;
 }
 
 .none {
-    font-size: 0.8rem;
+    font-size: 0.92rem;
 }
 
 /* Friends on the same daily */
@@ -54,7 +58,7 @@
     overflow-y: auto;
     margin: 0 0 18px;
     padding-bottom: 18px;
-    border-bottom: 1px solid var(--line-on-black);
+    border-bottom: 1px solid var(--line);
 }
 
 .today li {
@@ -63,7 +67,7 @@
     gap: 10px;
     min-height: 40px;
     padding: 0 8px;
-    font-size: 0.8rem;
+    font-size: 0.92rem;
 }
 
 .today .me {
@@ -97,7 +101,7 @@
 .pips i {
     width: 12px;
     height: 12px;
-    border: 1px solid var(--line-strong);
+    background: var(--black-soft-2);
 }
 
 .pips .miss {
@@ -106,7 +110,6 @@
 
 .pips .hit {
     background: var(--fb-exact);
-    border-color: var(--fb-exact);
 }
 
 .prompt {
@@ -114,7 +117,7 @@
     min-height: 32px;
     background: none;
     border: 0;
-    font-size: 0.72rem;
+    font-size: 0.88rem;
     text-align: left;
     text-decoration: underline;
     text-underline-offset: 3px;
@@ -123,5 +126,5 @@
 }
 
 .prompt:hover {
-    color: var(--orange);
+    color: var(--orange-line);
 }

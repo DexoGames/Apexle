@@ -73,34 +73,38 @@ export function App() {
 
   return (
     <>
-      <Header onHowTo={() => setShowHowTo(true)} onStats={() => setShowStats(true)} />
+      <Header onHowTo={() => setShowHowTo(true)} onStats={() => setShowStats(true)}>
+        <button
+          className={cx(styles.tab, game.isDaily && styles.tabActive)}
+          aria-pressed={game.isDaily}
+          onClick={game.startDaily}
+        >
+          Daily
+        </button>
+        <button
+          className={cx(styles.tab, !game.isDaily && styles.tabActive)}
+          aria-pressed={!game.isDaily}
+          onClick={game.startPractice}
+        >
+          Practice
+        </button>
+      </Header>
 
-      <main className={styles.main}>
-        <div className={styles.titleRow}>
-          <div className={styles.kicker}>
-            {game.isDaily ? `Daily · #${game.puzzleNumber}` : "Practice"}
+      <main>
+        <section className={styles.hero}>
+        <div className={styles.intro}>
+          <h1 className={styles.title}>
+            <span>Guess the</span> <span>corner</span>
+          </h1>
+          <div className={styles.modeRow}>
+            <span className={styles.kicker}>
+              {game.isDaily ? `Daily #${game.puzzleNumber}` : "Practice"}
+            </span>
+            <DifficultyToggle value={game.difficulty} onChange={game.setDifficulty} />
           </div>
-          <h1 className={styles.title}>Guess the corner</h1>
         </div>
 
-        <div className={styles.modeRow}>
-          <div className={styles.modeGroup}>
-            <button
-              className={cx(styles.modeBtn, game.isDaily && styles.modeActive)}
-              onClick={game.startDaily}
-            >
-              Daily
-            </button>
-            <button
-              className={cx(styles.modeBtn, !game.isDaily && styles.modeActive)}
-              onClick={game.startPractice}
-            >
-              Practice
-            </button>
-          </div>
-          <DifficultyToggle value={game.difficulty} onChange={game.setDifficulty} />
-        </div>
-
+        <div className={styles.frame}>
         <div className={cx(styles.puzzle, showMap && styles.puzzleSplit)}>
           <div className={styles.telemetryCell}>
             <TelemetryChart
@@ -116,6 +120,7 @@ export function App() {
             </div>
           )}
         </div>
+        </div>
 
         <div className={styles.guessArea}>
           <GuessInput
@@ -123,21 +128,25 @@ export function App() {
             guessedIds={game.guessedIds}
             disabled={!playing}
           />
-          {playing && (
-            <div className={styles.remaining}>
-              {game.remaining} {game.remaining === 1 ? "guess" : "guesses"} left
-            </div>
-          )}
         </div>
+        </section>
 
-        {game.results.length > 0 && (
+        <div className="kerb" />
+        <section className={cx(styles.guesses, "paper")}>
+          <div className={styles.guessesHead}>
+            <h2>Your guesses</h2>
+            <span className={styles.lap}>
+              Lap {Math.min(game.results.length + (playing ? 1 : 0), game.maxGuesses)}
+              <small>/{game.maxGuesses}</small>
+            </span>
+          </div>
           <ComparisonGrid
             results={game.results}
             maxGuesses={game.maxGuesses}
             showCircuitHint={cfg.showCircuitHint}
             bestRowIndex={bestRowIndex}
           />
-        )}
+        </section>
 
         {!playing && (
           <ResultShare

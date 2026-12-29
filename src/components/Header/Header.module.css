@@ -2,74 +2,64 @@
     position: sticky;
     top: 0;
     z-index: 1000;
-    height: 56px;
+    height: var(--bar);
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 16px;
-    padding: 0 20px;
+    padding: 0 clamp(10px, 2.8vw, 40px);
     background: var(--black);
     color: var(--bone);
-    border-bottom: 2px solid var(--orange);
 }
 
-.left {
-    display: flex;
-    align-items: baseline;
-    gap: 14px;
-}
-
-.status {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    font-family: var(--font-mono);
-    font-size: 0.62rem;
+.brand,
+.homeLink {
+    font-family: var(--font-display);
+    font-stretch: 125%;
+    font-style: italic;
     text-transform: uppercase;
-    letter-spacing: 0.12em;
-    color: var(--bone-dim);
-}
-
-.dot {
-    width: 7px;
-    height: 7px;
-    background: var(--fb-exact);
+    font-weight: 900;
+    letter-spacing: -0.02em;
+    line-height: 1;
+    white-space: nowrap;
 }
 
 .brand {
-    font-family: var(--font-display);
-    font-size: 1.25rem;
-    letter-spacing: 0.02em;
-    color: var(--bone);
-    text-transform: uppercase;
+    font-size: 1.15rem;
 }
 
 .brandAccent {
-    color: var(--orange);
+    color: var(--orange-line);
+}
+
+.tabs {
+    display: flex;
+    height: 100%;
+    margin-right: auto;
 }
 
 .right {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 6px;
 }
 
 .iconBtn {
+    composes: wonk from global;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 34px;
-    height: 34px;
-    background: transparent;
-    color: var(--bone);
-    border: 2px solid var(--line-strong);
+    width: 36px;
+    height: 36px;
+    background: var(--black-soft);
+    border: 0;
     cursor: pointer;
-    transition: color 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+    transition: background 0.15s ease, clip-path 0.2s ease;
 }
 
-.iconBtn:hover {
-    color: var(--orange);
-    border-color: var(--orange);
+.iconBtn:hover,
+.account button:hover {
+    background: var(--black-soft-2);
 }
 
 /* the shared account buttons, dressed as the icon buttons beside them */
@@ -79,73 +69,85 @@
 
 .account button {
     justify-content: center;
-    min-width: 34px;
-    height: 34px;
-    padding: 0 8px;
-    border: 2px solid var(--line-strong);
-    font-size: 0.68rem;
+    min-width: 36px;
+    height: 36px;
+    padding: 0 11px;
+    background: var(--black-soft);
+    clip-path: polygon(0 2px, 100% 0, calc(100% - 2px) 100%, 1px calc(100% - 1px));
+    font-size: 0.84rem;
     font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    color: var(--bone);
-    transition: color 0.15s ease, border-color 0.15s ease;
+    transition: background 0.15s ease;
 }
 
-.account button:hover {
-    color: var(--orange);
-    border-color: var(--orange);
+.account button:focus-visible {
+    clip-path: none;
 }
 
-/* a chosen username keeps its own capitals */
 .account button[data-in="yes"] {
-    padding-left: 3px;
-    text-transform: none;
-    letter-spacing: 0;
+    padding-left: 5px;
 }
 
 .account img {
-    width: 24px;
-    height: 24px;
+    width: 26px;
+    height: 26px;
 }
 
+/* the main site's own wordmark, as the way back to it */
 .homeLink {
-    margin-left: 4px;
-    font-family: var(--font-mono);
-    font-weight: 500;
-    font-size: 0.68rem;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    color: var(--bone-dim);
+    margin-left: 12px;
+    font-size: 0.84rem;
+    color: var(--bone);
     text-decoration: none;
-    white-space: nowrap;
-    transition: color 0.15s ease;
+}
+
+.homeLink span {
+    color: var(--home, #ff6b2c);
 }
 
 .homeLink:hover {
-    color: var(--orange);
+    color: #ff6b2c;
 }
 
 @media (max-width: 560px) {
     .header {
-        height: 48px;
-        padding: 0 12px;
-        gap: 8px;
+        --bar: 50px;
+        padding: 0 10px;
+        gap: 4px;
     }
 
-    .status {
-        display: none;
+    .brand {
+        font-size: 0.92rem;
     }
 
-    .homeLink {
-        display: none;
+    .right {
+        gap: 3px;
     }
 
+    .iconBtn {
+        width: 33px;
+    }
+
+    .homeLink,
     .account button span {
         display: none;
     }
 
     .account button,
     .account button[data-in="yes"] {
+        min-width: 33px;
         padding: 0 3px;
+    }
+}
+
+@media (max-width: 380px) {
+    .brand {
+        font-size: 0.8rem;
+    }
+
+    .iconBtn,
+    .account button,
+    .account button[data-in="yes"] {
+        width: 30px;
+        min-width: 30px;
     }
 }
