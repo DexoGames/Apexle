@@ -63,7 +63,7 @@
 }
 
 /* the best guess, on game over */
-.best { background: var(--orange); color: var(--orange-ink); }
+.best { background: var(--purple); color: #ffffff; }
 .pos.next { background: var(--black-soft); color: var(--ink-dim); }
 
 .cName {
@@ -75,7 +75,7 @@
     font-size: 0.86rem;
     font-weight: 800;
     line-height: 1.15;
-    color: var(--orange-line);
+    color: var(--ink);
 }
 
 .cCode {
