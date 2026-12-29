@@ -262,10 +262,24 @@
     }
 }
 
+/* room for the extra button once somebody's signed in */
+@media (max-width: 430px) {
+    .tab {
+        padding: 0 10px;
+    }
+}
+
 @media (max-width: 380px) {
     .tab {
-        padding: 0 11px;
+        padding: 0 9px;
         font-size: 0.68rem;
+    }
+}
+
+@media (max-width: 345px) {
+    .tab {
+        padding: 0 7px;
+        font-size: 0.6rem;
     }
 }
 

@@ -42,25 +42,31 @@
 
     /* the shared account panel (src/account/dexo-account.js) */
     --dx-bg: #ffffff;
-    --dx-ink: #15151e;
-    --dx-soft: #5d5d6b;
-    --dx-line: rgba(21, 21, 30, 0.18);
+    --dx-ink: var(--ink);
+    --dx-soft: var(--ink-dim);
+    --dx-line: rgba(21, 21, 30, 0.14);
+    --dx-top: var(--orange);
+    --dx-on-top: #ffffff;
+    --dx-top-clip: polygon(0 0, 100% 0, 100% calc(100% - 4px), 0 100%);
+    --dx-button: var(--ink);
+    --dx-on-button: #ffffff;
+    --dx-button-hover: #343443;
     --dx-edge: transparent;
-    --dx-button: rgba(21, 21, 30, 0.1);
-    --dx-button-hover: rgba(21, 21, 30, 0.18);
-    --dx-field: rgba(255, 255, 255, 0.45);
-    --dx-hint: transparent;
-    --dx-hint-top: 5px;
+    --dx-row: var(--cream-soft);
+    --dx-row-hover: #dcdce3;
+    --dx-field: var(--cream-soft);
+    --dx-field-line: transparent;
+    --dx-behind: rgba(10, 10, 15, 0.8);
     --dx-accent: #c9211b;
+    --dx-good: #23804a;
     --dx-bad: #a3260f;
     --dx-badge: #b3261e;
     --dx-radius: 0px;
     --dx-pic: 0px;
-    --dx-border: 0;
-    --dx-clip: polygon(0 5px, 100% 0, calc(100% - 4px) 100%, 5px calc(100% - 4px));
-    --dx-button-clip: polygon(0 2px, 99.2% 0, 100% calc(100% - 1px), 2px 100%);
+    --dx-slant: 5px;
+    --dx-button-clip: polygon(0 2px, 100% 0, calc(100% - 2px) 100%, 1px calc(100% - 1px));
     --dx-font: var(--font-text);
-    --dx-head: italic 900 1.3rem/1 var(--font-display);
+    --dx-head: italic 900 1.4rem/1.05 var(--font-display);
 }
 
 /* --- pro difficulty: swap the accent to a racing-green theme, UI unchanged --- */

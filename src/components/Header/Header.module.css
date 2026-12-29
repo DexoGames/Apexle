@@ -108,6 +108,12 @@
     color: #ff6b2c;
 }
 
+@media (max-width: 860px) {
+    .account button {
+        max-width: 132px;
+    }
+}
+
 @media (max-width: 560px) {
     .header {
         --bar: 46px;
@@ -149,5 +155,28 @@
     .account button[data-in="yes"] {
         width: 30px;
         min-width: 30px;
+    }
+}
+
+@media (max-width: 345px) {
+    .header {
+        padding: 0 8px;
+        gap: 2px;
+    }
+
+    .brand {
+        font-size: 0.7rem;
+    }
+
+    .right {
+        gap: 2px;
+    }
+
+    .iconBtn,
+    .account button,
+    .account button[data-in="yes"] {
+        width: 27px;
+        min-width: 27px;
+        padding: 0;
     }
 }
