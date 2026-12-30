@@ -55,7 +55,7 @@ export function Header({ onHowTo, onStats, children }: HeaderProps) {
         </button>
         <a
           className={styles.homeLink}
-          href="https://www.dexo.games"
+          href="https://dexo.games"
           target="_blank"
           rel="noopener noreferrer"
         >

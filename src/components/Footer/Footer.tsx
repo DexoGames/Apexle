@@ -18,7 +18,7 @@ export function Footer() {
           for personal, non-commercial use.
         </p>
         <p className={styles.meta}>
-          <a href="https://www.dexo.games" target="_blank" rel="noopener noreferrer">
+          <a href="https://dexo.games" target="_blank" rel="noopener noreferrer">
             dexo.games
           </a>
           <span className={styles.sep}>·</span>
