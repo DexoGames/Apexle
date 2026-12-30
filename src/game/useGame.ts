@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import type { Corner, Difficulty } from "../types/corner";
 import { DIFFICULTY_CONFIG } from "../types/corner";
 import { compareGuess, type GuessResult } from "../lib/compare";
+import { count } from "../account/dexo-count.js";
 import { saves, type Today } from "../account/saves";
 import { save } from "../lib/storage";
 import { puzzleNumber } from "../lib/rng";
@@ -112,6 +113,9 @@ export function useGame(): Game {
 
       setGuessedIds(next);
       setStatus(nextStatus);
+
+      if (next.length === 1) count("start", difficulty, mode);
+      if (nextStatus !== "playing") count("finish", difficulty, mode, nextStatus + (res.correct ? next.length : ""));
 
       if (mode === "daily") {
         if (nextStatus !== "playing") {
