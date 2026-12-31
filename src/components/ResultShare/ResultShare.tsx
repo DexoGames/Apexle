@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { Corner, Difficulty } from "../../types/corner";
 import type { GuessResult } from "../../lib/compare";
-import { buildShare, copyToClipboard } from "../../lib/share";
+import { buildShare, shareText } from "../../lib/share";
 import { circuitShort } from "../../game/data";
 import { cx } from "../../lib/cx";
 import { Button } from "../Button/Button";
@@ -48,8 +48,7 @@ export function ResultShare({
 
   const share = async () => {
     const text = buildShare(results, difficulty, puzzleNumber, won);
-    const ok = await copyToClipboard(text);
-    if (ok) {
+    if ((await shareText(text)) === "copied") {
       setCopied(true);
       setTimeout(() => setCopied(false), 1800);
     }

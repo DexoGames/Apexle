@@ -3,7 +3,7 @@ import { useStats } from "../../game/useStats";
 import type { Corner, Difficulty } from "../../types/corner";
 import { DIFFICULTY_CONFIG } from "../../types/corner";
 import type { GuessResult } from "../../lib/compare";
-import { buildShare, copyToClipboard } from "../../lib/share";
+import { buildShare, shareText } from "../../lib/share";
 import { circuitShort } from "../../game/data";
 import { cx } from "../../lib/cx";
 import { FriendsToday } from "../../account/FriendsToday";
@@ -45,7 +45,7 @@ export function StatsModal({ difficulty, onClose, result }: Props) {
       result.puzzleNumber,
       result.status === "won",
     );
-    if (await copyToClipboard(text)) {
+    if ((await shareText(text)) === "copied") {
       setCopied(true);
       setTimeout(() => setCopied(false), 1800);
     }

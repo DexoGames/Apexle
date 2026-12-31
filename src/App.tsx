@@ -16,6 +16,8 @@ import { DifficultyToggle } from "./components/DifficultyToggle/DifficultyToggle
 import { ResultShare } from "./components/ResultShare/ResultShare";
 import { StatsModal } from "./components/StatsModal/StatsModal";
 import { HowToPlayModal } from "./components/HowToPlayModal/HowToPlayModal";
+import { SharedResult } from "./components/SharedResult/SharedResult";
+import { useSharedResult } from "./components/SharedResult/useSharedResult";
 
 import styles from "./App.module.css";
 
@@ -34,6 +36,14 @@ export function App() {
 
   const [showStats, setShowStats] = useState(false);
   const [showHowTo, setShowHowTo] = useState(() => !load("seen:howto", false));
+
+  // somebody else's result, from a link: shown first, on their difficulty
+  const [shared, closeShared] = useSharedResult();
+  const { setDifficulty } = game;
+  useEffect(() => {
+    if (shared) setDifficulty(shared.difficulty);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [shared]);
 
   // drive the difficulty-tinted accent colour via a root attribute (see globals.css)
   useEffect(() => {
@@ -168,8 +178,9 @@ export function App() {
 
       <Footer />
 
-      {showHowTo && <HowToPlayModal onClose={closeHowTo} />}
-      {showStats && (
+      {shared && <SharedResult result={shared} onClose={closeShared} />}
+      {showHowTo && !shared && <HowToPlayModal onClose={closeHowTo} />}
+      {showStats && !shared && (
         <StatsModal
           difficulty={game.difficulty}
           onClose={() => setShowStats(false)}

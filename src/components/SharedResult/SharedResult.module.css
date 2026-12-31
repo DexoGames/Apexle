@@ -1,0 +1,33 @@
+.score {
+    margin: 2px 0 14px;
+    font-family: var(--font-display);
+    font-stretch: 125%;
+    font-style: italic;
+    font-weight: 900;
+    font-size: 5.4rem;
+    line-height: 0.9;
+    letter-spacing: -0.05em;
+    text-align: center;
+}
+
+.score small { font-size: 0.48em; }
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 4px;
+    padding: 14px;
+    margin-bottom: 16px;
+    background: var(--black);
+}
+
+.grid i {
+    height: clamp(26px, 5.4svh, 42px);
+    background: #23232f;
+}
+
+.grid .far { background: #40404f; }
+.grid .close { background: var(--fb-close); }
+.grid .exact { background: var(--fb-exact); }
+
+.play { width: 100%; }
