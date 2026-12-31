@@ -6,7 +6,7 @@
     display: flex;
     align-items: flex-start;
     justify-content: center;
-    padding: 64px 16px 24px;
+    padding: clamp(14px, 50svh - 345px, 64px) 16px 14px;
     overflow-y: auto;
 }
 
@@ -61,4 +61,8 @@
 
 .body {
     padding: 16px 24px 24px;
+}
+
+@media (max-height: 715px) {
+    .body { padding-bottom: 14px; }
 }

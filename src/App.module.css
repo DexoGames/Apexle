@@ -249,12 +249,7 @@
     }
 
     .puzzle {
-        flex-direction: column;
-        padding: 4px;
-    }
-
-    .mapCell {
-        background: linear-gradient(var(--black-soft), var(--black-soft)) 50% 0 / 92% 3px no-repeat;
+        padding: 3px;
     }
 
     .guesses {
@@ -269,14 +264,14 @@
     }
 }
 
-@media (max-width: 380px) {
+@media (max-width: 389px) {
     .tab {
         padding: 0 9px;
         font-size: 0.68rem;
     }
 }
 
-@media (max-width: 345px) {
+@media (max-width: 354px) {
     .tab {
         padding: 0 7px;
         font-size: 0.6rem;
@@ -310,6 +305,10 @@
 
 :root[data-guessing] .puzzle > * > * {
     padding: 4px 8px;
+}
+
+:root[data-guessing] .puzzle .mapCell > * {
+    padding-right: 18px; /* room for the apex label */
 }
 
 :root[data-guessing] .puzzle svg {

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Corner, Difficulty } from "../../types/corner";
 import type { GuessResult } from "../../lib/compare";
 import { buildShare, copyToClipboard } from "../../lib/share";
@@ -35,6 +35,17 @@ export function ResultShare({
   const won = status === "won";
   const pct = totalAttrs > 0 ? Math.round((bestGreens / totalAttrs) * 100) : 0;
 
+  // a daily opens its stats when it ends; a practice round has only this, so bring it into view
+  const box = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (isDaily) return;
+    const t = setTimeout(() => {
+      const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      box.current?.scrollIntoView({ block: "end", behavior: still ? "instant" : "smooth" });
+    }, 700);
+    return () => clearTimeout(t);
+  }, [isDaily]);
+
   const share = async () => {
     const text = buildShare(results, difficulty, puzzleNumber, won);
     const ok = await copyToClipboard(text);
@@ -45,7 +56,7 @@ export function ResultShare({
   };
 
   return (
-    <section className={cx(styles.box, won ? styles.won : styles.lost)}>
+    <section ref={box} className={cx(styles.box, won ? styles.won : styles.lost)}>
       <div>
       <div className={styles.headline}>{won ? "Nailed it!" : "Out of laps"}</div>
       <p className={styles.reveal}>

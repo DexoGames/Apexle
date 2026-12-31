@@ -5,9 +5,8 @@
 
 .grid {
     display: grid;
-    grid-template-columns: 46px minmax(150px, 1.7fr) repeat(var(--attr-cols), minmax(60px, 1fr));
+    grid-template-columns: 46px minmax(130px, 1.7fr) repeat(var(--attr-cols), minmax(52px, 1fr));
     gap: 3px;
-    min-width: 540px;
 }
 
 .head {
@@ -34,7 +33,7 @@
     justify-content: center;
     padding: 4px 8px 4px 20px;
     min-height: clamp(34px, 5svh, 46px);
-    background: linear-gradient(97deg, var(--hint) var(--bar-w, 11px), var(--black-soft-2) calc(var(--bar-w, 11px) + 0.5px));
+    background: linear-gradient(var(--lean, 97deg), var(--hint) var(--bar-w, 11px), var(--black-soft-2) calc(var(--bar-w, 11px) + 0.5px));
 }
 
 .sameCircuit { --hint: var(--fb-exact); }
@@ -118,16 +117,14 @@
 
 @media (max-width: 560px) {
     .scroll {
-        margin-top: 6px;
         /* everything now fits the viewport — no sideways scrolling */
         overflow-x: hidden;
     }
 
     /* let the columns shrink to fill the screen instead of overflowing */
     .grid {
-        min-width: 0;
         gap: 2px;
-        grid-template-columns: 20px minmax(76px, 1.3fr) repeat(var(--attr-cols), minmax(0, 1fr));
+        grid-template-columns: 20px minmax(98px, 1.9fr) repeat(var(--attr-cols), minmax(0, 1fr));
     }
 
     .head {
@@ -140,20 +137,29 @@
     .cell, .cornerCell { --wx: 3px; }
 
     .cornerCell {
-        --bar-w: 6px;
-        padding: 2px 1px 2px 10px;
-        overflow-wrap: anywhere;
+        --bar-w: 8px;
+        --lean: 94.5deg;
+        padding: 1px 3px 1px 11px;
     }
 
-    .cName { font-size: 0.62rem; line-height: 1.1; }
+    .cName { font-size: 0.6rem; line-height: 1.1; white-space: nowrap; }
     .cTurn { font-size: 0.66rem; line-height: 1.1; }
     .cCode { margin-left: 3px; font-size: 0.56rem; }
-    .cell { padding: 2px 4px; }
+    .cell { padding: 2px; }
+    .wideUnit { display: none; } /* it would wrap */
     .val { font-size: 0.66rem; }
     .arrow { font-size: 0.5rem; }
 
     .cornerCell,
     .cell {
-        min-height: 30px;
+        min-height: 36px; /* fits a name on two lines, so rows don't grow as they fill */
     }
+}
+
+@media (max-width: 345px) {
+    .grid { grid-template-columns: 18px minmax(88px, 1.9fr) repeat(var(--attr-cols), minmax(0, 1fr)); }
+    .head { font-size: 0.5rem; }
+    .cName { font-size: 0.53rem; }
+    .cTurn,
+    .val { font-size: 0.58rem; }
 }

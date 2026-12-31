@@ -24,21 +24,21 @@
     width: 100%;
     min-height: 0;
     display: block;
+    overflow: visible; /* the label can run past the edge when the apex is far right */
 }
 
-/* stacked full-width on mobile — cap height so it doesn't dominate the page */
 @media (max-width: 560px) {
     .wrap {
-        padding: 6px 14px 6px;
+        padding: 6px 14px;
     }
 
     .legend {
-        margin-bottom: 0;
+        min-height: 22px;
+        margin-bottom: 2px;
     }
 
-    .svg {
-        flex: none;
-        height: 92px;
+    .cap {
+        font-size: 0.7rem;
     }
 }
 

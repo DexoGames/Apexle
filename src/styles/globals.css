@@ -5,6 +5,7 @@
     --orange-deep: #8c1410;
     --orange-ink: #ffffff; /* text on it */
     --orange-line: #f0544a; /* the same accent, for lines and text on black */
+    --speed: var(--orange-line); /* the speed trace */
     --block: #15151e; /* solid blocks sitting on the orange */
 
     --black: #15151e;
@@ -75,6 +76,7 @@
     --orange-deep: #14563b;
     --orange-ink: #f0fbea;
     --orange-line: #37ab75;
+    --speed: #ffffff; /* the accent is too close to the throttle's green */
     --block: #052b1a;
 }
 

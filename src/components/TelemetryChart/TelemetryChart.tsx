@@ -52,7 +52,8 @@ export function TelemetryChart({ trace, channels, direction, apexD }: Props) {
     trace.forEach((p, i) => {
       if (p.brake === 1 && start === null) start = p.d;
       if (p.brake === 0 && start !== null) {
-        brakeSpans.push([start, trace[i - 1].d]);
+        // a single sample is a blip in the data, not braking
+        if (trace[i - 1].d > start) brakeSpans.push([start, trace[i - 1].d]);
         start = null;
       }
     });

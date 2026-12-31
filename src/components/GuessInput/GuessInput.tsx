@@ -25,10 +25,13 @@ export function GuessInput({ onGuess, guessedIds, disabled }: Props) {
   const matches = useMemo(() => {
     const tokens = q.trim().toLowerCase().split(/\s+/).filter(Boolean);
     if (!tokens.length) return [];
-    return CORNER_OPTIONS.filter((o) => tokens.every((t) => o.search.includes(t))).slice(
-      0,
-      MAX_RESULTS,
-    );
+    const found = CORNER_OPTIONS.filter((o) => tokens.every((t) => o.search.includes(t)));
+    // names you can see come first: "spa" is Spa before it's Spain
+    const named = (o: CornerOption) => {
+      const name = `${o.circuitShort} ${o.primary} ${o.code ?? ""}`.toLowerCase();
+      return tokens.every((t) => name.includes(t));
+    };
+    return [...found.filter(named), ...found.filter((o) => !named(o))].slice(0, MAX_RESULTS);
   }, [q]);
 
   const choose = (o: CornerOption) => {

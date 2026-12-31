@@ -75,3 +75,11 @@
     font-size: 0.84rem;
     color: var(--bone-dim);
 }
+
+/* a short laptop window: tightened so it all shows without scrolling */
+@media (min-width: 561px) and (max-height: 715px) {
+    .attrs {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+    }
+}

@@ -146,3 +146,13 @@
     font-size: 0.82rem;
     color: var(--bone-dim);
 }
+
+/* a short screen: tightened so it all shows without scrolling */
+@media (max-height: 715px) {
+    .result { margin-bottom: 14px; padding: 20px 24px 14px; }
+    .scoreWrap { margin-bottom: 12px; }
+    .row { margin-bottom: 14px; }
+    .barTrack { min-height: 18px; }
+    .bar { line-height: 18px; }
+    .note { margin-top: 10px; }
+}

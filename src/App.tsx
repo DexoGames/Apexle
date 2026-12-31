@@ -156,7 +156,10 @@ export function App() {
             difficulty={game.difficulty}
             puzzleNumber={game.puzzleNumber}
             isDaily={game.isDaily}
-            onPractice={game.startPractice}
+            onPractice={() => {
+              game.startPractice();
+              scrollTo({ top: 0 }); // back up to the new corner
+            }}
             bestGreens={score.greens}
             totalAttrs={score.total}
           />

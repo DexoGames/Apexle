@@ -65,7 +65,10 @@ export function ComparisonGrid({ results, maxGuesses, showCircuitHint, bestRowIn
             </div>
             {r.cells.map((c) => (
               <div key={c.key} className={cx(styles.cell, styles[c.status])}>
-                <span className={styles.val}>{c.display}</span>
+                <span className={styles.val}>
+                  {c.display.replace(" km/h", "")}
+                  {c.display.endsWith(" km/h") && <span className={styles.wideUnit}> km/h</span>}
+                </span>
                 {c.arrow && <span className={styles.arrow}>{ARROW[c.arrow]}</span>}
               </div>
             ))}
