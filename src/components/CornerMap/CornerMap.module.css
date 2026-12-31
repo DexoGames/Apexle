@@ -51,9 +51,11 @@
 }
 
 .apex {
-    fill: var(--black-soft);
-    stroke: var(--fb-exact);
+    fill: var(--fb-exact);
+    stroke: var(--black-soft);
     stroke-width: 4;
+    stroke-linejoin: round;
+    paint-order: stroke;
 }
 
 .apexLabel {

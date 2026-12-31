@@ -35,6 +35,8 @@ import numpy as np
 import pandas as pd
 
 import fastf1
+from scipy.interpolate import CubicSpline
+from scipy.ndimage import gaussian_filter1d
 
 # ----------------------------------------------------------------------------
 # Paths & logging
@@ -137,17 +139,17 @@ CORNER_NAMES: dict[tuple[str, int], str] = {
     ("monza", 11): "Parabolica",
     # Spa
     ("spa", 1): "La Source",
-    ("spa", 3): "Eau Rouge",
-    ("spa", 4): "Raidillon",
+    ("spa", 2): "Eau Rouge",
+    ("spa", 3): "Raidillon",
     ("spa", 5): "Les Combes",
     ("spa", 11): "Pouhon",
     ("spa", 16): "Blanchimont",
     ("spa", 18): "Bus Stop Chicane",
     ("spa", 19): "Bus Stop Chicane",
     # Suzuka
-    ("suzuka", 8): "Dunlop Curve",
-    ("suzuka", 9): "Degner 1",
-    ("suzuka", 10): "Degner 2",
+    ("suzuka", 7): "Dunlop Curve",
+    ("suzuka", 8): "Degner 1",
+    ("suzuka", 9): "Degner 2",
     ("suzuka", 11): "Hairpin",
     ("suzuka", 13): "Spoon Curve",
     ("suzuka", 15): "130R",
@@ -189,12 +191,27 @@ NOTABLE_CORNERS: dict[str, set[int]] = {
 WIN_BEFORE = 300.0   # metres before the apex to include in the window
 WIN_AFTER = 140.0    # metres after the apex
 RADIUS_DD = 18.0     # metres each side of apex for the 3-point radius (lateral G)
-APEX_SEARCH = 90.0   # search radius (m) around the nominal apex for true min speed
+APEX_SEARCH = 90.0   # search radius (m) around the official marker for true min speed
+APEX_EDGE = 6.0      # an apex this close (m) to the end of its bend belongs to the next one
+MARK_REACH = 15.0    # so look only this far (m) from the official marker instead
+GEAR_REACH = 25.0    # metres each side of the apex to read the lowest gear from
 TRACE_POINTS = 80    # downsampled points in the display trace
+STEER_SCALE = 10_000  # "steer" is curvature in 1/10 km: + left, - right (a hairpin is ~700)
 SHAPE_POINTS = 64    # downsampled points in the top-down corner shape (rookie mini-map)
 DRS_ON = {10, 12, 14}  # FastF1 DRS channel codes that mean "open"
 # FastF1 position X/Y/Z are in 1/10 m. Convert to metres for geometry.
 POS_TO_M = 0.1
+
+# Finding the bends (see _bends / _match_bends)
+PATH_STEP = 2.0      # metres between points of the resampled lap path
+PATH_SMOOTH = 8.0    # gaussian smoothing (m): the position feed only samples every ~5-20 m
+BEND_MIN_K = 1 / 900  # curvature (1/m) that counts as turning; straighter than this is straight
+BEND_GAP = 24.0      # a straighter stretch this short (m) doesn't end a bend
+BEND_MIN_ANGLE = 5.0  # degrees; anything less is a wobble on a straight
+SHARE_COST = 35.0    # cost (m) of two markers sharing a bend, e.g. a double-apex corner
+SKIP_COST = 0.8      # cost (m) per degree of leaving a real bend without a marker
+KINK_REACH = 15.0    # metres each side of a marker that sits on no bend at all
+
 # Flip if computed corner directions come out mirrored vs reality (validate!).
 FLIP_DIRECTION = False
 
@@ -277,49 +294,130 @@ def _assign_notable(circuit_id: str, corners: list[Corner]) -> None:
         fastest.notable = True
 
 
-def _corner_angle_dir(x: np.ndarray, y: np.ndarray, d: np.ndarray,
-                      apex_d: float) -> tuple[float, str]:
-    """Net turn angle (deg) + direction over the corner's own extent.
+@dataclass
+class LapPath:
+    """The lap's racing line, evenly spaced and smoothed."""
+    d: np.ndarray      # metres along the lap
+    x: np.ndarray
+    y: np.ndarray
+    theta: np.ndarray  # heading (rad, unwrapped)
+    k: np.ndarray      # curvature (1/m): + is left, - is right
 
-    The path is first resampled to a uniform 2 m spacing so the heading derivative
-    is smooth (raw telemetry samples are unevenly spaced and spike the curvature).
-    A contiguous run is then grown out from the apex while the turn rate stays
-    above a fraction of its peak AND keeps the same sign — isolating one corner
-    from its neighbours (vital at packed circuits like Monaco). The swept angle is
-    the unwrapped heading change across that run: ~180 for a hairpin, ~20 for a
-    kink, with a stable sign through a 180° reversal.
+
+@dataclass
+class Bend:
+    """The stretch of road one numbered corner covers."""
+    start: float       # metres along the lap
+    end: float
+    angle: float       # signed degrees turned: + is left, - is right
+
+
+def _lap_path(tel: pd.DataFrame) -> LapPath:
+    """Smooth path from the real position samples only.
+
+    FastF1 fills X/Y in at every car-data sample by drawing straight lines between
+    the position samples. Reading headings off those gives zero turn on each line
+    and a spike at each joint, so only the measured points are used here.
     """
-    d0 = d - d[0]
-    if d0[-1] < 8:
-        return 0.0, "R"
-    grid = np.arange(0.0, d0[-1], 2.0)
-    if grid.size < 6:
-        return 0.0, "R"
-    rx = np.interp(grid, d0, x)
-    ry = np.interp(grid, d0, y)
-    theta = np.unwrap(np.arctan2(np.gradient(ry), np.gradient(rx)))
-    tr = np.gradient(theta)  # rad per 2 m step
+    if "Source" in tel.columns and (tel["Source"] == "pos").sum() > 50:
+        tel = tel[tel["Source"] == "pos"]
+    pts = tel[["X", "Y"]].to_numpy(dtype=float) * POS_TO_M
+    dist = tel["Distance"].to_numpy(dtype=float)
+    # drop repeated points, then glitches that send the car backwards for a moment
+    keep = np.concatenate([[True], np.hypot(*np.diff(pts, axis=0).T) > 1.0])
+    pts, dist = pts[keep], dist[keep]
+    step = np.diff(pts, axis=0)
+    back = np.concatenate([[False], (step[:-1] * step[1:]).sum(axis=1) < 0, [False]])
+    pts, dist = pts[~back], dist[~back]
 
-    a = int(np.clip(np.argmin(np.abs(grid - (apex_d - d[0]))), 1, tr.size - 2))
-    lo_w, hi_w = max(0, a - 6), min(tr.size, a + 7)
-    a = lo_w + int(np.argmax(np.abs(tr[lo_w:hi_w])))
-    peak = abs(tr[a])
-    if peak < 1e-6:
-        return 0.0, "R"
+    # The samples' timing is off by up to ~10 m of travel, which would bend a straight
+    # drawn against distance. Follow the path along its own length instead.
+    along = np.concatenate([[0.0], np.cumsum(np.hypot(*np.diff(pts, axis=0).T))])
+    s = np.arange(0.0, along[-1], PATH_STEP)
+    smooth = PATH_SMOOTH / PATH_STEP
+    x = gaussian_filter1d(CubicSpline(along, pts[:, 0])(s), smooth, mode="nearest")
+    y = gaussian_filter1d(CubicSpline(along, pts[:, 1])(s), smooth, mode="nearest")
+    d = np.maximum.accumulate(gaussian_filter1d(np.interp(s, along, dist), 15.0 / PATH_STEP,
+                                                mode="nearest"))
+    theta = np.unwrap(np.arctan2(np.gradient(y), np.gradient(x)))
+    return LapPath(d, x, y, theta, np.gradient(theta, PATH_STEP))
 
-    thr = peak * 0.2
-    sgn = np.sign(tr[a])
-    lo = hi = a
-    while lo - 1 >= 0 and abs(tr[lo - 1]) >= thr and np.sign(tr[lo - 1]) == sgn:
-        lo -= 1
-    while hi + 1 < tr.size and abs(tr[hi + 1]) >= thr and np.sign(tr[hi + 1]) == sgn:
-        hi += 1
 
-    signed = float(theta[hi] - theta[lo])
-    direction = "L" if signed > 0 else "R"
-    if FLIP_DIRECTION:
-        direction = "R" if direction == "L" else "L"
-    return abs(np.degrees(signed)), direction
+def _bends(p: LapPath) -> list[list[int]]:
+    """Every bend on the lap, as [first, last] indices: runs that turn one way."""
+
+    def join(runs: list[list[int]]) -> list[list[int]]:
+        out: list[list[int]] = []
+        for r in runs:
+            if (out and np.sign(p.k[out[-1][0]]) == np.sign(p.k[r[0]])
+                    and p.d[r[0]] - p.d[out[-1][1]] <= BEND_GAP):
+                out[-1][1] = r[1]
+            else:
+                out.append(list(r))
+        return out
+
+    side = np.where(np.abs(p.k) >= BEND_MIN_K, np.sign(p.k), 0)
+    edges = np.concatenate([[0], np.where(np.diff(side) != 0)[0] + 1, [side.size]])
+    runs = [[int(a), int(b) - 1] for a, b in zip(edges[:-1], edges[1:]) if side[a] != 0]
+    turned = [r for r in join(runs)
+              if abs(np.degrees(p.theta[r[1]] - p.theta[r[0]])) >= BEND_MIN_ANGLE]
+    return join(turned)  # again, now the wobbles that split some bends are gone
+
+
+def _match_bends(p: LapPath, marks: list[float]) -> list[Bend]:
+    """The bend each official corner marker belongs to (`marks` in lap order).
+
+    Markers and bends come in the same order, so this picks the cheapest in-order
+    pairing: close to the marker, one bend each where possible, and no real bend
+    left out. That is what keeps the two halves of a chicane apart. Going by the
+    slowest point nearby, as this used to, gave both halves the same one.
+    """
+    bends = _bends(p)
+    peaks = [a + int(np.abs(p.k[a:b + 1]).argmax()) for a, b in bends]
+
+    def cost(m: float, j: int) -> float:
+        a, b = bends[j]
+        outside = max(p.d[a] - m, m - p.d[b], 0.0)
+        return 2 * outside + 0.35 * min(abs(p.d[peaks[j]] - m), 60.0)
+
+    turned = [abs(np.degrees(p.theta[b] - p.theta[a])) for a, b in bends]
+    skip = np.cumsum([0.0] + [SKIP_COST * max(0.0, t - 25.0) for t in turned])
+    n, m = len(marks), len(bends)
+    total = np.full((n, m), np.inf)
+    came = np.zeros((n, m), dtype=int)
+    total[0] = [cost(marks[0], j) for j in range(m)]
+    for i in range(1, n):
+        for j in range(m):
+            ways = [total[i - 1, q] + (SHARE_COST if q == j else skip[j] - skip[q + 1])
+                    for q in range(j + 1)]
+            came[i, j] = int(np.argmin(ways))
+            total[i, j] = ways[came[i, j]] + cost(marks[i], j)
+    pick = [int(total[-1].argmin())]
+    for i in range(n - 1, 0, -1):
+        pick.append(int(came[i, pick[-1]]))
+    pick.reverse()
+
+    def straightest(m1: float, m2: float, j: int) -> int:
+        lo = max(int(np.searchsorted(p.d, m1)), bends[j][0])
+        hi = min(int(np.searchsorted(p.d, m2)), bends[j][1])
+        return lo + int(np.abs(p.k[lo:hi + 1]).argmin()) if hi > lo else lo
+
+    out: list[Bend] = []
+    for i, j in enumerate(pick):
+        a, b = bends[j]
+        # markers sharing a bend split it where it is straightest between them
+        if i > 0 and pick[i - 1] == j:
+            a = straightest(marks[i - 1], marks[i], j)
+        if i + 1 < n and pick[i + 1] == j:
+            b = straightest(marks[i], marks[i + 1], j)
+        off = max(p.d[a] - marks[i], marks[i] - p.d[b], 0.0)
+        if off > KINK_REACH or p.d[b] - p.d[a] < 12.0:
+            # a kink too slight to be a bend: just the road around its marker
+            near = np.where(np.abs(p.d - marks[i]) <= KINK_REACH)[0]
+            a, b = int(near[0]), int(near[-1])
+        out.append(Bend(float(p.d[a]), float(p.d[b]),
+                        float(np.degrees(p.theta[b] - p.theta[a]))))
+    return out
 
 
 def _circumradius(p1, p2, p3) -> float:
@@ -345,21 +443,36 @@ def _lateral_g(x: np.ndarray, y: np.ndarray, d: np.ndarray, apex_d: float,
     return float(np.clip(v * v / r / 9.81, 0, 5.5))
 
 
-def extract_corner(circuit_id: str, cid_num: int, apex_d: float, tel: pd.DataFrame,
-                   lap_len: float, sec: tuple[float, float]) -> Corner | None:
+def _apex(tel: pd.DataFrame, bend: Bend, mark: float) -> float:
+    """Slowest point of the corner's own bend, in metres along the lap.
+
+    If the car is still slowing (or already speeding up) right through the bend,
+    its slowest point is one end of it, next to another corner. The apex is then
+    the slowest point right by the official marker.
+    """
+    dist = tel["Distance"].to_numpy()
+    speed = tel["Speed"].to_numpy(dtype=float)
+    mark = float(np.clip(mark, bend.start, bend.end))
+
+    def slowest(reach: float) -> tuple[float, float, float]:
+        lo, hi = max(bend.start, mark - reach), min(bend.end, mark + reach)
+        inside = np.where((dist >= lo) & (dist <= hi))[0]
+        if not inside.size:
+            inside = np.array([_nearest(dist, mark)])
+        return float(dist[inside[speed[inside].argmin()]]), lo, hi
+
+    at, lo, hi = slowest(APEX_SEARCH)
+    if at - lo < APEX_EDGE or hi - at < APEX_EDGE:
+        at, _, _ = slowest(MARK_REACH)
+    return at
+
+
+def extract_corner(circuit_id: str, cid_num: int, mark: float, bend: Bend, path: LapPath,
+                   tel: pd.DataFrame, sec: tuple[float, float]) -> Corner | None:
     dist = tel["Distance"].to_numpy()
 
-    # --- Pass 1: wide search window just to locate the true apex (min-speed point) ---
-    s_lo, s_hi = apex_d - WIN_BEFORE - APEX_SEARCH, apex_d + WIN_AFTER + APEX_SEARCH
-    s_mask = (dist >= s_lo) & (dist <= s_hi)
-    if s_mask.sum() < 10:
-        return None
-    s_d = tel.loc[s_mask, "Distance"].to_numpy()
-    s_speed = tel.loc[s_mask, "Speed"].to_numpy().astype(float)
-    near = np.abs(s_d - apex_d) <= APEX_SEARCH
-    if near.sum() < 3:
-        near = np.ones_like(s_d, dtype=bool)
-    apex_dist = s_d[np.where(near)[0][np.argmin(s_speed[near])]]
+    # --- Pass 1: the true apex, looking only inside this corner's own bend ---
+    apex_dist = _apex(tel, bend, mark)
 
     # --- Pass 2: display window centred on the TRUE apex so it's always ~67% in ---
     lo, hi = apex_dist - WIN_BEFORE, apex_dist + WIN_AFTER
@@ -394,8 +507,8 @@ def extract_corner(circuit_id: str, cid_num: int, apex_d: float, tel: pd.DataFra
         brake_on_dist = d[pre[0]]
         braking_distance = max(0.0, apex_dist - brake_on_dist)
 
-    # --- min gear (ignore 0 = neutral/no-signal) ---
-    valid_gear = gear[gear >= 1]
+    # --- min gear around the apex, not the next corner's (0 = neutral/no-signal) ---
+    valid_gear = gear[(np.abs(d - apex_dist) <= GEAR_REACH) & (gear >= 1)]
     min_gear = int(valid_gear.min()) if valid_gear.size else 0
 
     # --- gradient over the slice (signed %), from smoothed elevation ---
@@ -403,7 +516,8 @@ def extract_corner(circuit_id: str, cid_num: int, apex_d: float, tel: pd.DataFra
     span = d[-1] - d[0]
     gradient = float((zs[-1] - zs[0]) / span * 100.0) if span > 0 else 0.0
 
-    angle, direction = _corner_angle_dir(x, y, d, apex_dist)
+    angle = abs(bend.angle)
+    direction = "L" if (bend.angle > 0) != FLIP_DIRECTION else "R"
     lateral_g = _lateral_g(x, y, d, apex_dist, min_speed)
 
     drs_approach = bool(np.isin(drs[approach], list(DRS_ON)).any())
@@ -425,6 +539,8 @@ def extract_corner(circuit_id: str, cid_num: int, apex_d: float, tel: pd.DataFra
             "speed": int(round(np.interp(gd, d0, speed))),
             "throttle": int(round(np.interp(gd, d0, throttle))),
             "brake": 1 if np.interp(gd, d0, brake) >= 0.5 else 0,
+            # F1 publishes no steering data, so this is how hard the car's path turns
+            "steer": int(round(np.interp(gd + d[0], path.d, path.k) * STEER_SCALE)),
         }
         for gd in grid
     ]
@@ -465,26 +581,36 @@ def extract_corner(circuit_id: str, cid_num: int, apex_d: float, tel: pd.DataFra
     )
 
 
-def process_circuit(circuit_id: str, cfg: CircuitCfg) -> list[Corner]:
-    log.info("→ %s (%s %s %s)", circuit_id, cfg.year, cfg.gp, cfg.session)
+def _load(cfg: CircuitCfg):
+    """The session's fastest lap, its telemetry and the official corner markers."""
     session = fastf1.get_session(cfg.year, cfg.gp, cfg.session)
     session.load(telemetry=True, laps=True, weather=False)
-
     lap = session.laps.pick_fastest()
-    tel = lap.get_telemetry()
+    return lap, lap.get_telemetry(), session.get_circuit_info().corners
+
+
+def process_circuit(circuit_id: str, cfg: CircuitCfg) -> list[Corner]:
+    log.info("→ %s (%s %s %s)", circuit_id, cfg.year, cfg.gp, cfg.session)
+    lap, tel, corners_df = _load(cfg)
     needed = {"Distance", "Speed", "Throttle", "Brake", "nGear", "DRS", "X", "Y", "Z", "Time"}
     missing = needed - set(tel.columns)
     if missing:
         raise RuntimeError(f"telemetry missing columns: {missing}")
 
-    circuit_info = session.get_circuit_info()
-    corners_df = circuit_info.corners
-    lap_len = float(tel["Distance"].max())
     sec = _sector_boundaries(lap, tel)
 
+    path = _lap_path(tel)
+    # each official marker's place on this lap, in lap order
+    rows = [(float(path.d[np.hypot(path.x - float(r["X"]) * POS_TO_M,
+                                   path.y - float(r["Y"]) * POS_TO_M).argmin()]), i)
+            for i, (_, r) in enumerate(corners_df.iterrows())]
+    rows.sort()
+    bends = dict(zip([i for _, i in rows], _match_bends(path, [m for m, _ in rows])))
+    marks = {i: m for m, i in rows}
+
     out: list[Corner] = []
-    for _, row in corners_df.iterrows():
-        c = extract_corner(circuit_id, int(row["Number"]), float(row["Distance"]), tel, lap_len, sec)
+    for i, (_, row) in enumerate(corners_df.iterrows()):
+        c = extract_corner(circuit_id, int(row["Number"]), marks[i], bends[i], path, tel, sec)
         if c is not None:
             out.append(c)
     _assign_notable(circuit_id, out)

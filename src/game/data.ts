@@ -161,10 +161,28 @@ function shuffle<T>(arr: T[], rng: () => number): T[] {
   return a;
 }
 
-// Flat kinks with no braking and negligible angle change are unrecognisable from
-// telemetry alone — exclude them from the answer pool unless they're notable
-// (e.g. Eau Rouge is notable and stays; a random Jeddah kink doesn't).
-const isBoringKink = (c: Corner) => c.brakingDistance === 0 && c.cornerAngle < 20;
+// Flat kinks, unrecognisable from telemetry alone, so they are never the daily answer
+// (notable ones like Eau Rouge still are). This is a fixed list rather than a rule on
+// the corner's numbers: adding or removing a single corner reshuffles every daily
+// puzzle to come, so correcting the data must not change who is in the pool.
+const DAILY_KINKS: Record<string, number[]> = {
+  bahrain: [12],
+  baku: [13, 14, 18, 19, 20],
+  catalunya: [14],
+  cota: [3, 4, 5, 6, 18],
+  imola: [1, 8, 16],
+  jeddah: [7, 8, 19, 20, 21, 25, 26],
+  lusail: [12, 13, 14, 15],
+  marina_bay: [6],
+  miami: [4, 9, 10],
+  montreal: [12],
+  red_bull_ring: [2],
+  shanghai: [5, 7],
+  vegas: [4, 10, 13, 17],
+  yas_marina: [3, 4, 10, 15],
+  zandvoort: [5, 6, 8],
+};
+const isBoringKink = (c: Corner) => !!DAILY_KINKS[c.circuitId]?.includes(c.number);
 
 const sequences = new Map<Difficulty, Corner[]>();
 

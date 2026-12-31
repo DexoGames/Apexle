@@ -12,6 +12,11 @@ export function HowToPlayModal({ onClose }: { onClose: () => void }) {
       </p>
 
       <p className={styles.p}>
+        The steering line goes up for left and down for right. F1 doesn't publish
+        steering, so it's worked out from the car's path.
+      </p>
+
+      <p className={styles.p}>
         Pick a corner from the search box. Each guess gets scored against the hidden
         answer across its telemetry attributes:
       </p>

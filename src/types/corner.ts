@@ -8,6 +8,9 @@ export interface TracePoint {
   throttle: number;
   /** 0 = off, 1 = on */
   brake: 0 | 1;
+  /** how hard the car is turning, worked out from its path (F1 publishes no
+   *  steering data): curvature in 1/10 km, + left, - right */
+  steer: number;
 }
 
 /** One point of the top-down corner shape (metres, centred on the apex). */
@@ -80,7 +83,7 @@ export interface DifficultyConfig {
   tolerance: number;
 }
 
-export type TraceChannel = "speed" | "throttle" | "brake";
+export type TraceChannel = "speed" | "steering" | "throttle" | "brake";
 
 /**
  * ============================================================================
@@ -104,7 +107,7 @@ export const DIFFICULTY_CONFIG: Record<Difficulty, DifficultyConfig> = {
     label: "Rookie",
     blurb: "Corner map + full telemetry, forgiving matches, 6 guesses.",
     guesses: 6,
-    channels: ["speed", "throttle", "brake"],
+    channels: ["speed", "steering", "throttle", "brake"],
     showCircuitHint: true,
     showCornerMap: true,
     tolerance: 1.6,
@@ -113,7 +116,7 @@ export const DIFFICULTY_CONFIG: Record<Difficulty, DifficultyConfig> = {
     label: "Pro",
     blurb: "Full telemetry shown, 6 guesses.",
     guesses: 6,
-    channels: ["speed", "throttle", "brake"],
+    channels: ["speed", "steering", "throttle", "brake"],
     showCircuitHint: true,
     showCornerMap: false,
     tolerance: 1,

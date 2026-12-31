@@ -6,7 +6,7 @@ fully static and never touches Python or the F1 API.
 
 ## What it produces
 
-- `../src/data/corners.json` — one entry per corner: an anonymised speed/throttle/brake
+- `../src/data/corners.json` — one entry per corner: an anonymised speed/steering/throttle/brake
   display trace plus the comparison attributes (min speed, braking distance, corner angle,
   gradient, min gear, lateral G, direction, DRS, …). **All** attributes are always computed
   and stored, so enabling/disabling any of them in the app is just a flag flip — no re-run.
@@ -29,6 +29,10 @@ in the roster a few circuits at a time. Downloaded sessions are cached in `cache
 (git-ignored), so re-runs are fast.
 
 ## Adding / changing circuits
+
+FastF1 3.10 needs a Formula 1 account to download sessions that aren't cached yet: set
+`F1_USERNAME` and `F1_PASSWORD` first. (The December 2026 data was built by running this
+script's code over the same qualifying laps from the public OpenF1 API instead.)
 
 Edit the `CIRCUITS` dict in [`extract.py`](extract.py). Each entry picks a recent **dry
 qualifying** session for a clean representative fastest lap:
@@ -53,6 +57,21 @@ which corners are notable in `extract.py`:
   notable corners per circuit** (falling back to the slowest + fastest if you list none).
 
 The run prints `N corners (M notable)` per circuit so you can sanity-check coverage.
+
+## How a corner is measured
+
+1. The lap's path is drawn through the real position samples only, by its own length
+   (`_lap_path`). FastF1's filled-in positions and the timing jitter both look like steering.
+2. The path is cut into bends, runs that turn one way (`_bends`), and each official corner
+   marker is matched to one in lap order (`_match_bends`).
+3. Direction and angle are the turn of that whole bend, and the apex is the slowest point
+   inside it (`_apex`). Looking for the slowest point *near* the marker instead gives both
+   halves of a chicane the same one, and so the same direction.
+
+`steer` in the trace is how sharply that path turns, since F1 publishes no steering data.
+
+The kinks that are never the daily answer are listed in `DAILY_KINKS` in `src/game/data.ts`.
+Changing that list, or adding a corner, reshuffles the daily puzzles to come.
 
 ## Tuning / validation
 

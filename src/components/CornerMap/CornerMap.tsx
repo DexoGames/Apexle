@@ -12,10 +12,18 @@ const W = 260;
 const H = 250;
 const PAD = 22;
 
+/** Where the word "Apex" can go around the arrow (mid = the middle of the word). */
+const LABEL_SPOTS = [
+  { dx: 22, dy: 7, anchor: "start", midX: 45, midY: 0 },
+  { dx: -22, dy: 7, anchor: "end", midX: -45, midY: 0 },
+  { dx: 0, dy: -24, anchor: "middle", midX: 0, midY: -31 },
+  { dx: 0, dy: 38, anchor: "middle", midX: 0, midY: 31 },
+] as const;
+
 /**
  * A zoomed-in, anonymised top-down view of the corner's racing line — the rookie
- * difficulty's extra hint. Just the shape (no track name, no direction, no
- * scale), auto-fit with an equal aspect ratio so the corner geometry is faithful.
+ * difficulty's extra hint. Just the shape and which way it is driven (no track
+ * name, no scale), auto-fit with an equal aspect ratio so the corner geometry is faithful.
  * Hand-rolled SVG to match the telemetry chart's house style.
  */
 export function CornerMap({ shape }: Props) {
@@ -39,7 +47,27 @@ export function CornerMap({ shape }: Props) {
     const line = shape.map((p) => `${px(p.x)},${py(p.y)}`).join(" ");
     const apex = { x: px(0), y: py(0) }; // apex is the centred origin
 
-    return { line, apex };
+    // the way the car is going there, from the points either side of it
+    const at = shape.reduce(
+      (best, p, i) =>
+        Math.hypot(p.x, p.y) < Math.hypot(shape[best].x, shape[best].y) ? i : best,
+      0,
+    );
+    const from = shape[Math.max(at - 1, 0)];
+    const to = shape[Math.min(at + 1, shape.length - 1)];
+    const heading = (Math.atan2(from.y - to.y, to.x - from.x) * 180) / Math.PI;
+
+    // the name goes on whichever side of the arrow is clearest of the line
+    const label = LABEL_SPOTS.map((s) => ({
+      ...s,
+      clear: Math.min(
+        ...shape.map((p) =>
+          Math.hypot((px(p.x) - apex.x - s.midX) / 2, py(p.y) - apex.y - s.midY),
+        ),
+      ),
+    })).reduce((best, s) => (s.clear > best.clear ? s : best));
+
+    return { line, apex, heading, label };
   }, [shape]);
 
   return (
@@ -57,9 +85,18 @@ export function CornerMap({ shape }: Props) {
         {/* racing line */}
         <polyline points={geom.line} className={styles.path} />
 
-        {/* apex */}
-        <circle cx={geom.apex.x} cy={geom.apex.y} r={8} className={styles.apex} />
-        <text x={geom.apex.x + 16} y={geom.apex.y + 7} className={styles.apexLabel}>
+        {/* apex, pointing the way the car is going */}
+        <path
+          d="M17 0 L-11 -14 L-5 0 L-11 14 Z"
+          transform={`translate(${geom.apex.x} ${geom.apex.y}) rotate(${geom.heading})`}
+          className={styles.apex}
+        />
+        <text
+          x={geom.apex.x + geom.label.dx}
+          y={geom.apex.y + geom.label.dy}
+          textAnchor={geom.label.anchor}
+          className={styles.apexLabel}
+        >
           Apex
         </text>
       </svg>
