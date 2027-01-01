@@ -130,15 +130,18 @@
     color: var(--bone-dim);
 }
 
-/* a narrow chart, beside the map on a small screen: the key goes two by two */
-@container (max-width: 285px) {
+/* once the key is too wide for one row, it goes two by two */
+@container (max-width: 365px) {
     .legend {
         display: grid;
         grid-template-columns: auto auto 1fr;
-        gap: 0 10px;
-        min-height: 22px;
+        gap: 0 14px;
     }
     .dir { grid-area: 1 / 3 / 3 / 4; justify-self: end; }
+}
+/* a narrow chart, beside the map on a small screen */
+@container (max-width: 285px) {
+    .legend { column-gap: 10px; min-height: 22px; }
     .chip { gap: 4px; font-size: 0.7rem; }
     .chip i { width: 9px; height: 9px; }
     .dir { padding: 2px 8px; font-size: 0.7rem; }
