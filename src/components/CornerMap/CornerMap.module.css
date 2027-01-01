@@ -44,7 +44,7 @@
 
 .path {
     fill: none;
-    stroke: var(--orange-line);
+    stroke: var(--orange);
     stroke-width: 8;
     stroke-linejoin: round;
     stroke-linecap: round;
@@ -52,8 +52,8 @@
 
 .apex {
     fill: var(--fb-exact);
-    stroke: var(--black-soft);
-    stroke-width: 4;
+    stroke: var(--black);
+    stroke-width: 1.5;
     stroke-linejoin: round;
     paint-order: stroke;
 }

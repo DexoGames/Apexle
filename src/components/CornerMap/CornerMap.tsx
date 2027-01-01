@@ -14,10 +14,10 @@ const PAD = 22;
 
 /** Where the word "Apex" can go around the arrow (mid = the middle of the word). */
 const LABEL_SPOTS = [
-  { dx: 22, dy: 7, anchor: "start", midX: 45, midY: 0 },
-  { dx: -22, dy: 7, anchor: "end", midX: -45, midY: 0 },
-  { dx: 0, dy: -24, anchor: "middle", midX: 0, midY: -31 },
-  { dx: 0, dy: 38, anchor: "middle", midX: 0, midY: 31 },
+  { dx: 20, dy: 7, anchor: "start", midX: 43, midY: 0 },
+  { dx: -20, dy: 7, anchor: "end", midX: -43, midY: 0 },
+  { dx: 0, dy: -22, anchor: "middle", midX: 0, midY: -29 },
+  { dx: 0, dy: 36, anchor: "middle", midX: 0, midY: 29 },
 ] as const;
 
 /**
@@ -87,7 +87,7 @@ export function CornerMap({ shape }: Props) {
 
         {/* apex, pointing the way the car is going */}
         <path
-          d="M17 0 L-11 -14 L-5 0 L-11 14 Z"
+          d="M11.5 0 L-7.5 -8.5 L-4 0 L-7.5 8.5 Z"
           transform={`translate(${geom.apex.x} ${geom.apex.y}) rotate(${geom.heading})`}
           className={styles.apex}
         />
